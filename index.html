@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Weh Yuh Seh?</title>
-<!-- V3.1 RELEASE CANDIDATE, built by Duet Dec 5, 2026. Same as v4-preview.html except auto-save is ON:
+<!-- V3.2 RELEASE CANDIDATE, built by Duet Dec 5, 2026. Same as v5-preview.html except auto-save is ON:
      game-end rows post to Nick's real Google Form and land in the real sheet. Publish only on Nick's go. -->
 <meta name="description" content="Weh Yuh Seh? The Jamaican party card game. Play on one phone or everyone’s phones.">
 <meta property="og:title" content="Weh Yuh Seh?">
@@ -790,7 +790,7 @@ function onePick(i,quiet){
   R.win=i;const w=R.subs[R.win];actor(w.p).score++;
   S.written=S.written||[];R.subs.forEach((x,k)=>{const j=x.cards.indexOf(DUPPY);if(j>-1)S.written.push({k:"a",t:x.texts[j],full:plain(R.chat,x.texts),won:k===R.win,l:ui.crowd[k]?1:0,ns:!!x.ns})});
   S.log.push({chat:R.chat,reply:w.cards.every(c=>c!==DUPPY)?w.texts.join(" / "):null,t:w.texts,crowd:Object.keys(ui.crowd).filter(k=>ui.crowd[k]).map(k=>R.subs[k].texts.join(" / ")),ct:Object.keys(ui.crowd).filter(k=>ui.crowd[k]).map(k=>R.subs[k].texts)});
-  S.lr=S.lr||{};S.bigs=S.bigs||[];R.subs.forEach((x,k)=>{if(ui.crowd[k]){S.lr[x.p]=(S.lr[x.p]|0)+1;S.bigs.push({p:x.p,t:plain(R.chat,x.texts),c:R.chat,x:x.texts})}});
+  S.lr=S.lr||{};S.bigs=S.bigs||[];R.subs.forEach((x,k)=>{if(ui.crowd[k]){S.lr[x.p]=(S.lr[x.p]|0)+1;S.bigs.push({p:x.p,t:plain(R.chat,x.texts),c:R.chat,x:x.texts,ns:!!R.qns||!!x.ns})}});
   R.again=!S.tie&&S.lastWinP===w.p&&S.lastWinR===S.round-1;S.lastWinP=w.p;S.lastWinR=S.round;
   R.landed=!!quiet;S.screen="won";if(quiet)lastScr="won"+S.round;render();if(!quiet)celebrate();
 }
@@ -820,7 +820,7 @@ function oneReplay(){
   const lr=S.lr||{};const hi=Math.max(0,...Object.values(lr));if(!hi)return "";
   const tops=Object.keys(lr).filter(k=>(lr[k]|0)===hi).map(Number);
   const big=(S.bigs||[]).filter(b=>tops.includes(b.p)).pop();if(!big)return "";
-  return `<div class="award biglaugh"><div class="aw-h">Biggest laugh of the night</div><div class="card reply replay"><span class="atext">${esc(big.t)}</span><span class="midead in">MI DEAD!</span></div><p class="note">By ${esc(actor(big.p).name)}.</p>${shareBtn(big.c?{chat:big.c,texts:big.x}:{full:big.t},"Biggest laugh of the night",nsHit(S.written,[big.t,big.c].concat(big.x||[])))}</div>`;
+  return `<div class="award biglaugh"><div class="aw-h">Biggest laugh of the night</div><div class="card reply replay"><span class="atext">${esc(big.t)}</span><span class="midead in">MI DEAD!</span></div><p class="note">By ${esc(actor(big.p).name)}.</p>${shareBtn(big.c?{chat:big.c,texts:big.x}:{full:big.t},"Biggest laugh of the night",!!big.ns||nsHit(S.written,[big.t,big.c].concat(big.x||[])))}</div>`;
 }
 function standings(){
   const list = (S.mode==="granny"?S.teams:S.players).slice().sort((a,b)=>b.score-a.score);
@@ -947,7 +947,7 @@ function bind(){
   if(S.screen==="write"){
     {const n=document.getElementById("wns");if(n)n.onchange=()=>{ui.wns=n.checked}}const t=document.getElementById("wq");if(t){t.oninput=()=>{ui.wq=t.value;document.getElementById("wuse").disabled=!t.value.trim()};if(!ui.wq)setTimeout(()=>t.focus(),60)}
     on("wdraw",()=>{S.wroteQ=true;ui.wq="";S.screen="read";render()});
-    on("wuse",()=>{const q=fixQ(ui.wq||"");if(!q)return;S.wroteQ=true;S.R.chat=q;S.R.need=Math.min(2,blanks(q)||1);S.R.written=true;S.written.push({k:"q",t:q,ns:!!ui.wns});ui.wq="";ui.wns=false;S.screen="read";render()});
+    on("wuse",()=>{const q=fixQ(ui.wq||"");if(!q)return;S.wroteQ=true;S.R.chat=q;S.R.need=Math.min(2,blanks(q)||1);S.R.written=true;S.R.qns=!!ui.wns;S.written.push({k:"q",t:q,ns:!!ui.wns});ui.wq="";ui.wns=false;S.screen="read";render()});
   }
   if(S.screen==="read"){
     const qn=()=>R.selector>=0?S.players[R.selector].name:"Table";
@@ -1524,7 +1524,7 @@ function pub(){
     sel:H.sel||null,c:H.chat==null?null:H.chat,q:H.q||null,qn:!!(H.q&&(H.wr||[]).some(x=>x.k==="q"&&x.t===H.q&&x.ns)),n:H.need||1,
     pl:H.players.map(p=>[p.pid,p.name,p.score,p.pull,(H.lr||{})[p.pid]|0]),sc:SCENES.includes(H.scene)?H.scene:null,
     lc:judging&&H.fbl?hCrowd():null,cp:H.phase==="won"&&H.cp&&H.cp.r===H.round?H.cp:null,ag:H.phase==="won"&&!!H.again,
-    au:H.phase==="won"?H.order.map(i=>H.subs[i].pid):null,aw:H.phase==="end"?{big:H.big?Object.assign({},H.big,{ns:nsHit(H.wr,[H.big.t])}):null,lg:hLaughsGiven()}:null,rj:H.rej||[],h:H.phase==="lobby"?{}:H.hands,
+    au:H.phase==="won"?H.order.map(i=>H.subs[i].pid):null,aw:H.phase==="end"?{big:H.big?Object.assign({},H.big,{ns:!!H.big.ns||nsHit(H.wr,[H.big.t])}):null,lg:hLaughsGiven()}:null,rj:H.rej||[],h:H.phase==="lobby"?{}:H.hands,
     in:(H.subs||[]).map(s=>s.pid),ex:H.expect||[],
     sb:judging?H.order.map(i=>({c:H.subs[i].cards,o:H.subs[i].own,ns:!!H.subs[i].ns})):[],
     w:H.phase==="won"?H.win:null,wp:H.phase==="won"?H.subs[H.order[H.win]].pid:null,rc:H.phase==="end"?hRecap():null};
@@ -1591,9 +1591,9 @@ function hLaughsGiven(){
 function hCrowdPick(){
   H.cpr=H.cpr||{};H.lr=H.lr||{};
   if(H.cpr[H.round])return;H.cpr[H.round]=1;H.cp=null;
-  const cnt=hCrowd();
-  cnt.forEach((n,k)=>{if(!n)return;const pid=H.subs[H.order[k]].pid;H.lr[pid]=(H.lr[pid]|0)+n;
-    if(!H.big||n>H.big.n)H.big={t:(H.fbt[H.round]||[])[k]||"",n,pid,r:H.round}});
+  const cnt=hCrowd();const qns=!!(H.q&&(H.wr||[]).some(x=>x.k==="q"&&x.t===H.q&&x.ns));
+  cnt.forEach((n,k)=>{if(!n)return;const sb=H.subs[H.order[k]],pid=sb.pid;H.lr[pid]=(H.lr[pid]|0)+n;
+    if(!H.big||n>H.big.n)H.big={t:(H.fbt[H.round]||[])[k]||"",n,pid,r:H.round,ns:qns||!!sb.ns}});
   const mx=Math.max(0,...cnt),tops=cnt.map((n,k)=>n===mx?k:-1).filter(k=>k>-1);
   if(mx>=2&&tops.length===1){const pid=H.subs[H.order[tops[0]]].pid;const p=H.players.find(x=>x.pid===pid);if(p){p.score+=CROWD_PICK_POINTS;H.cp={r:H.round,k:tops[0],pid,n:mx}}}
 }
@@ -1888,7 +1888,7 @@ function mAward(d){
   const lg=(d.aw&&d.aw.lg)||{};const fl=Math.max(0,...d.pl.map(p=>lg[p[0]]|0));if(!fl)return "";
   const fun=d.pl.filter(p=>(lg[p[0]]|0)===fl);const big=d.aw&&d.aw.big;
   return `<div class="award"><div class="aw-h">Funniest Pon Di Table</div><div class="who">${fun.map(p=>esc(p[1])).join(" and ")}</div><p class="note">Threw ${fl} ${fl===1?"laugh":"laughs"} tonight. Bragging rights only.</p>
-  ${big&&big.t?`<div class="card reply replay"><span class="atext">${esc(big.t)}</span><span class="midead in on">MI DEAD! ×${big.n|0}</span></div><p class="note">Biggest laugh of the night, by ${esc(nameOf(d,big.pid))}</p>${shareBtn({full:big.t},"Biggest laugh of the night",!!big.ns)}`:""}</div>`;
+  ${big&&big.t?`<div class="card reply replay"><span class="atext">${esc(big.t)}</span><span class="midead in on">MI DEAD! ×${big.n|0}</span></div><p class="note">Biggest laugh of the night, by ${esc(nameOf(d,big.pid))}</p>${shareBtn({full:big.t},"Biggest laugh of the night",big.ns!==false)}`:""}</div>`;
 }
 function vMEnd(d){
   const wn=mWinners(d),tops=wn.tops;
