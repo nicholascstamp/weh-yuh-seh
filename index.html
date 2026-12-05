@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Weh Yuh Seh?</title>
-<!-- V3 RELEASE CANDIDATE, built by Duet Dec 5, 2026. Same as v3-preview.html except auto-save is ON:
+<!-- V3.1 RELEASE CANDIDATE, built by Duet Dec 5, 2026. Same as v4-preview.html except auto-save is ON:
      game-end rows post to Nick's real Google Form and land in the real sheet. Publish only on Nick's go. -->
 <meta name="description" content="Weh Yuh Seh? The Jamaican party card game. Play on one phone or everyone’s phones.">
 <meta property="og:title" content="Weh Yuh Seh?">
@@ -135,7 +135,16 @@ input[type=text]{font:16px -apple-system,BlinkMacSystemFont,"SF Pro Display","Se
 .fan .r2{left:18%;top:128px;transform:rotate(-1deg);min-height:110px}
 #app.enter>*{animation:enter .32s cubic-bezier(.2,.8,.2,1) both}
 #app.enter>*:nth-child(2){animation-delay:.04s}#app.enter>*:nth-child(3){animation-delay:.08s}
+/* Deal (Dec 5 fix): each Reply is thrown in from the left with a spin, one after another, so the deal reads on every hand */
+.hand.deal .reply{animation:dealin .58s cubic-bezier(.2,.9,.25,1.12) both}
+@keyframes dealin{0%{opacity:0;translate:-110vw 22px;rotate:-26deg;scale:.72}45%{opacity:1}100%{opacity:1;translate:none;rotate:none;scale:none}}
 #app.still .deal .reply,#app.still .deal .chat,#app.still .deal.card{animation:none}
+/* walkthrough coach marks */
+.coach{position:fixed;inset:0;z-index:95;cursor:pointer}.coach.free{background:rgba(0,0,0,.62)}
+.cring{position:fixed;border-radius:18px;border:3px solid var(--gold);box-shadow:0 0 0 200vmax rgba(0,0,0,.62);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+.ctip{position:fixed;left:50%;translate:-50% 0;width:min(340px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);cursor:default}
+.ctip h3{margin:2px 0 4px;font-size:20px}.ctip p{margin:0 0 12px;line-height:1.35;font-size:16px}.ctip .hstep{font-size:12px;font-weight:700;opacity:.6}.ctip .hbtns{display:flex;justify-content:space-between;gap:10px}
+.mute.mus[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
 #app.still .fan .card{animation:bob 6s ease-in-out infinite}
 #app.still .swap .reply{animation:wiggle .5s infinite alternate}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -284,7 +293,7 @@ input[type=text],textarea{background:rgba(11,13,11,.6);color:var(--cream);border
 .logo{margin:0;font-family:WysSign,Impact,sans-serif;font-weight:400;line-height:.86;letter-spacing:.01em;display:inline-block;transform:rotate(-4deg);text-shadow:none}
 .logo span{display:block;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
 .logo .l1{font-size:clamp(46px,15vw,76px);color:var(--cream);text-shadow:4px 4px 0 var(--green),8px 8px 0 var(--ink)}
-.logo .l2{font-size:clamp(64px,21vw,108px);color:var(--gold);text-shadow:5px 5px 0 var(--green),10px 10px 0 var(--ink);transform:translateX(10%) rotate(2deg)}
+.logo .l2{font-size:clamp(56px,19vw,108px);color:var(--gold);text-shadow:5px 5px 0 var(--green),10px 10px 0 var(--ink);transform:translateX(6%) rotate(2deg)}
 .tagline{margin:16px 0 0;font-weight:700;letter-spacing:.04em;color:var(--cream);text-shadow:0 1px 3px rgba(0,0,0,.6)}
 /* cards: question black with cream text, answers cream with black text and a thick green edge */
 .chat,.combo,.mini.c{background:var(--ink);color:var(--cream);border:2px solid #2b302b;padding-top:20px;box-shadow:0 2px 0 rgba(0,0,0,.4),0 14px 30px rgba(0,0,0,.45)}
@@ -661,7 +670,7 @@ function render(){
 function top(right){return `<div class="top"><span class="brand">Weh Yuh Seh?</span><span class="tright">${right?`<span class="pill">${right}</span>`:""}${helpBtn()}${muteBtn()}</span></div>`}
 function vSetup(){
   const m=setup.mode;
-  return `<div class="top home"><span></span><span class="tright">${muteBtn()}</span></div>
+  return `<div class="top home"><span></span><span class="tright">${musicBtn()}${muteBtn()}</span></div>
   <div class="logo-wrap"><h1 class="logo" aria-label="Weh Yuh Seh?"><span class="l1">Weh Yuh</span><span class="l2">Seh?</span></h1><p class="tagline">The Jamaican party card game</p></div>
   <div class="fan deal" aria-hidden="true">
     <div class="card chat">Granny cure fi every sickness: <span class="blank"></span><span class="tag">Chat</span></div>
@@ -742,8 +751,8 @@ function vHand(){
   const hasDuppy = ui.sel.some(i=>a.hand[i]===DUPPY);
   return `${top(esc(a.name))}<div class="stage" style="justify-content:flex-start">
   <div class="card ${ui.sel.length?"combo":"chat"}" style="min-height:150px" data-qcard>${ui.sel.length?compose(R.chat,picks):chatHTML(R.chat)}<span class="tag">Chat</span>${(S.qliked&&S.qliked[R.chat]||[]).length?LK:""}</div><button class="sronly" data-mf-q aria-label="Mark funny: the question">Mark funny</button>
-  ${S.round===0?TESTNOTE:""}<div class="note">${ui.swap?"Tap the card you want to swap.":R.need>1?`Pick ${R.need} in order.`:"Tap a Reply. Swipe for more."} Hold any card that makes you laugh.</div>
-  <div class="hand deal ${ui.swap?"swap":""}">${a.hand.map((c,i)=>{const k=ui.sel.indexOf(i);const card=`<button class="card reply ${c===DUPPY?"duppy":""} ${k>-1?"sel":""}" data-card="${i}" style="animation-delay:${i*60}ms">${c===DUPPY?"Blank card. Write your own Reply, ten words max.":esc(c)}<span class="tag">${c===DUPPY?"Blank":"Reply"}</span>${k>-1&&R.need>1?`<span class="num">${k+1}</span>`:""}${c!==DUPPY&&(S.liked[c]||[]).includes(a.name)?LK:""}</button>`;return c===DUPPY?card:`<div class="hc">${card}<button class="sronly" data-mf-hand="${i}" aria-label="Mark funny: ${esc(c)}">Mark funny</button></div>`}).join("")}</div>
+  <div class="note">${ui.swap?"Tap the card you want to swap.":R.need>1?`Pick ${R.need} in order.`:"Tap a Reply. Swipe for more."} Hold any card that makes you laugh.</div>
+  <div class="hand deal ${ui.swap?"swap":""}">${a.hand.map((c,i)=>{const k=ui.sel.indexOf(i);const card=`<button class="card reply ${c===DUPPY?"duppy":""} ${k>-1?"sel":""}" data-card="${i}" style="animation-delay:${120+i*80}ms">${c===DUPPY?"Blank card. Write your own Reply, ten words max.":esc(c)}<span class="tag">${c===DUPPY?"Blank":"Reply"}</span>${k>-1&&R.need>1?`<span class="num">${k+1}</span>`:""}${c!==DUPPY&&(S.liked[c]||[]).includes(a.name)?LK:""}</button>`;return c===DUPPY?card:`<div class="hc">${card}<button class="sronly" data-mf-hand="${i}" aria-label="Mark funny: ${esc(c)}">Mark funny</button></div>`}).join("")}</div>
   ${hasDuppy?`<input type="text" id="duppy" maxlength="100" placeholder="Your Reply, ten words max" value="${esc(ui.duppy)}" aria-label="Your own Reply"><label class="nosave"><input type="checkbox" id="dns" ${ui.dns?"checked":""}> Don’t save my card to Nick’s sheet</label>`:""}
   </div>
   <div class="bar"><button class="btn ghost small" id="pull" ${a.pull?"":"disabled"}>${ui.swap?"Cancel":`Pull up${a.pull?"":" used"}`}</button><button class="btn" id="play" ${ready?"":"disabled"}>Play it</button></div>`;
@@ -765,14 +774,14 @@ function vReveal(){
 function vPendWin(){
   const R=S.R,i=ui.pend.i,w=R.subs[i],a=actor(w.p),ag=!S.tie&&S.lastWinP===w.p&&S.lastWinR===S.round-1;
   return `${top(S.tie?"Tiebreak":progress())}<div class="stage"><div class="burst"><div class="stamp" data-stamp>${esc(stampFor(S.round,ag))}</div><div class="who">${esc(a.name)}</div></div>
-  <div class="card combo win flood winin">${compose(R.chat,w.texts)}<span class="tag">Round winner</span>${ui.crowd[i]?LK:""}</div>${shareBtn({chat:R.chat,texts:w.texts},"Round winner")}<p class="note" style="text-align:center">Wrong card? Undo before the bar runs out.</p></div>
+  <div class="card combo win flood winin">${compose(R.chat,w.texts)}<span class="tag">Round winner</span>${ui.crowd[i]?LK:""}</div><p class="note" style="text-align:center">Wrong card? Undo before the bar runs out.</p></div>
   ${jBar({judge:true,pend:ui.pend})}`;
 }
 function vPick(){return vReveal()}
 function vWon(){
   const R=S.R,w=R.subs[R.win];const a=actor(w.p);
   return `${top(S.tie?"Tiebreak":progress())}<div class="stage"><div class="burst"><div class="stamp${R.landed?" settled":""}" data-stamp>${esc(stampFor(S.round,R.again))}</div><div class="who">${esc(a.name)}</div></div>
-  <div class="card combo win flood" data-wincard>${compose(R.chat,w.texts)}<span class="tag">Round winner</span>${ui.crowd[R.win]?LK:""}</div><button class="sronly" data-mf-win aria-label="Mark funny: the winning answer">Mark funny</button>${shareBtn({chat:R.chat,texts:w.texts},"Round winner")}</div>
+  <div class="card combo win flood" data-wincard>${compose(R.chat,w.texts)}<span class="tag">Round winner</span>${ui.crowd[R.win]?LK:""}</div><button class="sronly" data-mf-win aria-label="Mark funny: the winning answer">Mark funny</button>${shareBtn({chat:R.chat,texts:w.texts},"Round winner",!!w.ns||nsHit(S.written,[R.chat].concat(w.texts)))}</div>
   <div class="bar"><button class="btn ghost small" id="scores">Scores</button><button class="btn" id="next">${S.tie||S.round+1>=S.total?"Final scores":"Next round"}</button></div>`;
 }
 function onePick(i,quiet){
@@ -811,7 +820,7 @@ function oneReplay(){
   const lr=S.lr||{};const hi=Math.max(0,...Object.values(lr));if(!hi)return "";
   const tops=Object.keys(lr).filter(k=>(lr[k]|0)===hi).map(Number);
   const big=(S.bigs||[]).filter(b=>tops.includes(b.p)).pop();if(!big)return "";
-  return `<div class="award biglaugh"><div class="aw-h">Biggest laugh of the night</div><div class="card reply replay"><span class="atext">${esc(big.t)}</span><span class="midead in">MI DEAD!</span></div><p class="note">By ${esc(actor(big.p).name)}.</p>${shareBtn(big.c?{chat:big.c,texts:big.x}:{full:big.t},"Biggest laugh of the night")}</div>`;
+  return `<div class="award biglaugh"><div class="aw-h">Biggest laugh of the night</div><div class="card reply replay"><span class="atext">${esc(big.t)}</span><span class="midead in">MI DEAD!</span></div><p class="note">By ${esc(actor(big.p).name)}.</p>${shareBtn(big.c?{chat:big.c,texts:big.x}:{full:big.t},"Biggest laugh of the night",nsHit(S.written,[big.t,big.c].concat(big.x||[])))}</div>`;
 }
 function standings(){
   const list = (S.mode==="granny"?S.teams:S.players).slice().sort((a,b)=>b.score-a.score);
@@ -1012,7 +1021,7 @@ function bind(){
     if(!S.saved){S.saved=true;scheduleSave(oneRecap,{mode:{yaad:"Yaad Style",clash:"Sound Clash",granny:"Granny Rules"}[S.mode]||S.mode,deck:heatLabel(S.heat||"mixed"),summary:S.players.length+" players, "+S.log.length+(S.log.length===1?" round":" rounds")+", one phone"})}
     app.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{const t=b.dataset.fb,v=b.dataset.v;const e=fb[t]||{up:0,bun:0};if(e.last===v){e[v]--;e.last=null}else{if(e.last)e[e.last]--;e[v]++;e.last=v}fb[t]=e;store.set('cg-feedback',fb);render()});
     on("again",()=>{flushSave();S=null;render()});
-    on("rematch",()=>{flushSave();newGame()});
+    on("rematch",()=>{flushSave();clearLaughs();ui={sel:[],swap:false,duppy:"",rev:0,crowd:{}};newGame()});
     on("tie",()=>{cancelSave();S.saved=false;const hi=Math.max(...S.players.map(p=>p.score));S.tie=S.players.map((p,i)=>p.score===hi?i:-1).filter(i=>i>-1);startRound()});
     on("copy",()=>{
       const lines=["Weh Yuh Seh? game notes","Mode: "+({yaad:"Yaad Style",clash:"Sound Clash",granny:"Granny Rules"}[S.mode])+", heat "+({family:"Full deck, including After Dark",mixed:"Full deck, including After Dark",dark:"After Dark only"}[S.heat||"mixed"])+", hand "+S.hand+", "+S.log.length+" rounds","Replies read aloud: "+(S.read?`${S.read.clean} clean, ${S.read.cheeky} cheeky, ${S.read.raw} raw, ${S.read.own} written`:"none"),"","Winners:"].concat(S.log.map(l=>"- "+fillWith(l.chat,(k,before)=>"[ "+(l.reply==null?"Duppy":adj(before,(l.t&&l.t[k])||l.reply))+" ]")+(l.crowd.length?"  (table laughed: "+l.crowd.join("; ")+")":"")),recapLines(oneRecap()),["","Big up / bun it so far:"],Object.entries(fb).filter(([k,v])=>v.up||v.bun).map(([k,v])=>"- ["+tier(k)+"] "+k+": "+v.up+" up, "+v.bun+" bun"));
@@ -1029,7 +1038,9 @@ function alertNote(t){let n=document.getElementById("warn");if(!n){app.querySele
 let SH=[];
 const SHARE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 // o: {chat,texts} for a question with its answer, or {full} for a finished sentence; tag: the label on the image
-function shareBtn(o,tag){const i=SH.length;SH.push({o,tag});return `<div class="sharerow"><button class="sharebtn" data-share="${i}" aria-label="Share this card">${SHARE_ICON}<span>Share</span></button></div>`}
+// a card someone ticked Don't save on is never shared: true when any Don't-save written card shows up in these texts
+const nsHit=(wr,strs)=>(wr||[]).some(x=>x&&x.ns&&String(x.t||"").trim()&&strs.some(v=>v!=null&&String(v).includes(String(x.t).trim())));
+function shareBtn(o,tag,priv){if(priv)return "";const i=SH.length;SH.push({o,tag});return `<div class="sharerow"><button class="sharebtn" data-share="${i}" aria-label="Share this card">${SHARE_ICON}<span>Share</span></button></div>`}
 function shSegs(o){
   if(o.full!=null)return [{t:String(o.full),a:false}];
   const parts=String(o.chat||"").split("___"),tx=o.texts||[];const out=[{t:parts[0],a:false}];let before=parts[0];
@@ -1065,7 +1076,7 @@ async function shDraw(item){
   else{const g=ctx.createLinearGradient(0,0,0,Hh);g.addColorStop(0,"#009B3A");g.addColorStop(.55,"#0b0d0b");g.addColorStop(1,"#0b0d0b");ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh)}
   const sh=ctx.createLinearGradient(0,0,0,Hh);sh.addColorStop(0,"rgba(11,13,11,.35)");sh.addColorStop(.5,"rgba(11,13,11,.55)");sh.addColorStop(1,"rgba(11,13,11,.85)");ctx.fillStyle=sh;ctx.fillRect(0,0,W,Hh);
   // logo
-  ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.font="150px WysSign, Impact, sans-serif";ctx.lineJoin="round";
+  ctx.textAlign="center";ctx.textBaseline="alphabetic";let lf=150;ctx.font=lf+"px WysSign, Impact, sans-serif";while(lf>70&&ctx.measureText("Weh Yuh Seh?").width>W-220){lf-=6;ctx.font=lf+"px WysSign, Impact, sans-serif"}ctx.lineJoin="round";
   ctx.save();ctx.translate(W/2,300);ctx.rotate(-.05);ctx.fillStyle="#009B3A";ctx.fillText("Weh Yuh Seh?",8,10);ctx.lineWidth=14;ctx.strokeStyle="#0b0d0b";ctx.strokeText("Weh Yuh Seh?",0,0);ctx.fillStyle="#FED100";ctx.fillText("Weh Yuh Seh?",0,0);ctx.restore();
   // card: black, thick green edge, text sized to fit
   const cx=90,cw=W-180,pad=70,maxW=cw-pad*2,maxH=900;let size=86,L;
@@ -1133,6 +1144,10 @@ function setScene(){
     b.classList.toggle("inround",inr)}catch(e){}
 }
 const muted=()=>!!store.get('wys-mute',false);
+// lobby music on/off, right in the lobby's top bar
+const musicBtn=()=>`<button class="mute mus" data-mtog aria-pressed="${lobbyMusicOn()}" aria-label="${lobbyMusicOn()?"Lobby music on":"Lobby music off"}">♫</button>`;
+function clearLaughs(){try{document.querySelectorAll(".lw").forEach(e=>e.remove())}catch(e){}}
+if(window.addEventListener)window.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("[data-mtog]");if(!b)return;e.preventDefault();store.set('wys-lobbymusic',!lobbyMusicOn());render()},true);
 const muteBtn=()=>`<button class="mute" data-mute aria-pressed="${muted()}" aria-label="${muted()?"Sound off":"Sound on"}">${muted()?"🔇":"🔊"}</button>`;
 /* ===== Sound (Dec 5, Duet): everything synthesized in code (Web Audio), no files, no licensing.
    One master bus: every sound goes into MB, through a gentle high-pass (phone speakers can't play deep bass)
@@ -1146,7 +1161,7 @@ function ac(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)r
     const hp=AC.createBiquadFilter();hp.type="highpass";hp.frequency.value=60;
     const comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=10;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;
     MB=AC.createGain();MB.gain.value=1;MB.connect(hp);hp.connect(comp);comp.connect(AC.destination);
-    MUSB=AC.createGain();MUSB.gain.value=.6;MUSB.connect(MB);
+    MUSB=AC.createGain();MUSB.gain.value=.32;MUSB.connect(MB);
     const n=AC.sampleRate;NZ=AC.createBuffer(1,n,n);const c=NZ.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1}
   if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 const fx=()=>muted()||!sfxOn()?null:ac();
@@ -1178,7 +1193,11 @@ function siren(a,t,dur,pk){const t0=a.currentTime+t,o=a.createOscillator(),g=a.c
    the held top note) that runs straight into the sound-system air horn and a dub siren. Same in every scene.
    The long one, for the game winner, adds a second phrase and a snare roll before the horns. */
 const N={E4:329.63,G4:392,A4:440,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,C6:1046.5};
-function fanfare(long){const a=fx();if(!a)return;const s=.13;
+let FAN=null;
+function cutFanfare(){const g=FAN;FAN=null;if(!g||!AC)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+.06)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},400)}
+// the fanfare plays into its own gain so Undo can cut it off cleanly
+function fanfare(long){const a=fx();if(!a)return;const FB=a.createGain();FB.connect(MB);const keep=MB;MB=FB;try{fanfare0(long)}finally{MB=keep}FAN=FB}
+function fanfare0(long){const a=fx();if(!a)return;const s=.13;
   const p1=[["G4","E4",0,.11],["C5","G4",1,.11],["E5","C5",2,.11],["G5","E5",3,.11],["E5","C5",4,.09],[long?"C6":"G5",long?"G5":"E5",5,.62]];
   p1.forEach(([hi,lo,k,d])=>{const t=k*s,v=k===5;brass(a,N[hi],t,d,.55,v);brass(a,N[lo],t,d,.42,v);if(k>=3)snare(a,t,.55)});crash(a,5*s,.32);
   let end=5*s+.62;
@@ -1193,8 +1212,8 @@ function sfxSlide(dir){const a=fx();if(!a)return;noise(a,{dur:.14,f:dir>0?900:23
 function sfxFlick(dir){const a=fx();if(!a)return;
   if(dir>0){noise(a,{dur:.24,f:500,f2:3800,q:1.2,pk:.75,att:.01});tone(a,{f:520,f2:1150,type:"sine",dur:.14,pk:.22})}
   else{noise(a,{dur:.24,f:3200,f2:420,q:1.2,pk:.7,att:.01});tone(a,{f:320,f2:140,type:"triangle",dur:.16,pk:.32})}}
-function sfxUndo(){const a=fx();if(!a)return;noise(a,{dur:.22,f:3200,f2:600,q:1,pk:.55,att:.14});tone(a,{f:900,f2:450,type:"sine",dur:.22,pk:.22,att:.12})}
-function sfxDeal(n){const a=fx();if(!a)return;n=Math.max(3,Math.min(n||7,10));for(let k=0;k<n;k++){noise(a,{t:k*.055,dur:.04,f:2400+Math.random()*1400,q:1.6,pk:.45});tone(a,{t:k*.055,f:900+k*40,type:"triangle",dur:.03,pk:.08})}}
+function sfxUndo(){cutFanfare();const a=fx();if(!a)return;noise(a,{dur:.22,f:3200,f2:600,q:1,pk:.55,att:.14});tone(a,{f:900,f2:450,type:"sine",dur:.22,pk:.22,att:.12})}
+function sfxDeal(n){const a=fx();if(!a)return;n=Math.max(3,Math.min(n||7,10));for(let k=0;k<n;k++){noise(a,{t:.12+k*.08,dur:.04,f:2400+Math.random()*1400,q:1.6,pk:.45});tone(a,{t:.12+k*.08,f:900+k*40,type:"triangle",dur:.03,pk:.08})}}
 function sfxPop(){const a=fx();if(!a)return;tone(a,{f:420,f2:1300,glide:.07,type:"sine",dur:.13,pk:.55});tone(a,{t:.06,f:1760,type:"triangle",dur:.09,pk:.25})}
 function sfxJoin(){const a=fx();if(!a)return;tone(a,{f:783.99,type:"triangle",dur:.2,pk:.35});tone(a,{t:.1,f:1174.66,type:"triangle",dur:.32,pk:.35})}
 function sfxShutter(){const a=fx();if(!a)return;noise(a,{dur:.05,f:3600,q:1,pk:.7});noise(a,{t:.08,dur:.06,f:2400,q:1,pk:.6})}
@@ -1224,7 +1243,7 @@ function riddimBar(a,to,t,k,b){const at=x=>Math.max(0,t+x-a.currentTime);
     tone(a,{t:at(x*b),f,type:"triangle",dur:b*.45,pk:.5,att:.01,to});tone(a,{t:at(x*b),f:f*2,type:"sawtooth",dur:b*.4,pk:.12,lp:900,att:.01,to})});
 }
 function lobbyLoopStart(){if(MUS_RUN)return;const a=ac();if(!a)return;
-  const run=a.createGain();run.gain.setValueAtTime(0,a.currentTime);run.gain.linearRampToValueAtTime(1,a.currentTime+1.2);run.connect(MUSB);
+  const run=a.createGain();run.gain.setValueAtTime(0,a.currentTime);run.gain.linearRampToValueAtTime(1,a.currentTime+3);run.connect(MUSB);
   const b=60/76,bar=4*b;let next=a.currentTime+.1,k=0;const Rn={run};
   const tick=()=>{if(MUS_RUN!==Rn)return;while(next<a.currentTime+.6){riddimBar(a,run,next,k,b);next+=bar;k++}};
   Rn.iv=setInterval(tick,200);MUS_RUN=Rn;tick()}
@@ -1252,8 +1271,8 @@ function afterRender(fresh){try{
   if(fresh){const h=app.querySelector(".hand.deal");if(h&&h.children)sfxDeal(h.children.length)}
   tickScores();
   const d=M&&M.st;if(d&&d.ph==="lobby"){const n=(d.pl||[]).length;if(n>LPL&&n>0)sfxJoin();LPL=n}else LPL=-1;
-  const inr=M?!!(d&&/^(write|play|judge)$/.test(d.ph)):!!(S&&S.R&&/^(read|write|pass|hand|toSel|reveal)$/.test(S.screen||""));
-  if(inr&&!HOWTO_TRIED&&!store.get('wys-howto',false))showHowto();
+  if(TOUR){if(tourKind()===TOUR.kind)TOUR.place();else tourEnd()}
+  else{const k=tourKind();if(k&&!TRIED[k]&&!store.get('wys-tour-'+k,false)){TRIED[k]=true;setTimeout(()=>{if(!TOUR&&tourKind()===k)showHowto(k)},k==="hand"?1000:500)}}
 }catch(e){}}
 // points tick up with a bump instead of jumping
 function tickScores(){const rows=app.querySelectorAll(".score>div");if(!rows||!rows.forEach)return;let rm=false;try{rm=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
@@ -1266,14 +1285,36 @@ function plusOne(name){try{if(matchMedia("(prefers-reduced-motion: reduce)").mat
   f.style.setProperty("--dx",(B?(B.left+B.width/2)-(A.left+A.width/2):0)+"px");f.style.setProperty("--dy",(B?B.top-A.top:-120)+"px");document.body.appendChild(f);setTimeout(()=>f.remove(),1300)}catch(e){}}
 /* Quick how-to: three steps, shown once per phone when the first round starts, skippable, "?" reopens it. */
 const helpBtn=()=>`<button class="mute help" data-help aria-label="How to play">?</button>`;
-const HOWTO=[["Swipe to judge","The Selector swipes right to pick the winner and left to knock a Reply out. Swipe up or down to look through them."],
-  ["Hold to laugh","Hold any card that makes you laugh until MI DEAD! Laughs settle ties and win the night's awards."],
-  ["Undo on the winner screen","Picked the wrong one? Tap Undo on the winner screen before the bar runs out. You get 3 seconds."]];
-let HOWTO_TRIED=false;
-function showHowto(){HOWTO_TRIED=true;try{if(document.querySelector(".howto"))return;let st=0;const o=document.createElement("div");o.className="howto";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","How to play");
-  const paint=()=>{const [h,t]=HOWTO[st];o.innerHTML=`<div class="hcard"><div class="hstep">${st+1} of ${HOWTO.length}</div><div class="hpic hp${st}" aria-hidden="true"></div><h3>${h}</h3><p>${t}</p><div class="hbtns"><button class="btn ghost small" data-hskip>Skip</button><button class="btn" data-hnext>${st<HOWTO.length-1?"Next":"Let's go"}</button></div></div>`};
-  const done=()=>{store.set('wys-howto',true);o.remove()};
-  paint();o.addEventListener("click",e=>{if(e.target.closest("[data-hskip]")){sfxClick();done()}else if(e.target.closest("[data-hnext]")){sfxClick();if(st<HOWTO.length-1){st++;paint()}else done()}});document.body.appendChild(o)}catch(e){}}
+/* First-play walkthrough (Dec 5, Nick: take the tips block off the game screens, walk people through on the real screen).
+   Coach marks point at the real card, hand, swipe and hold areas, one step at a time; tap anywhere to continue.
+   Shown once per phone for the hand and once for judging; Skip ends it; "?" reopens the one for the screen you're on. */
+const TOURS={
+  hand:[{s:"[data-qcard]",h:"The question",t:"This is the Chat card. The Selector reads it out and everyone else answers it with a Reply from their hand."},
+    {s:".hand",h:"Your Replies",t:"Tap a Reply to play it. Swipe sideways to see the rest of your hand."},
+    {s:".hand .duppy,.hand",h:"Blank cards",t:"You start with 2 blank cards. Write your own Reply, ten words max. If it wins, it counts. Tick Don’t save to keep your card off Nick’s sheet."},
+    {s:".hand .reply:not(.duppy),[data-qcard]",h:"Hold to laugh",t:"Hold any card that makes you laugh, even the question or one you never play, until MI DEAD! Hold it again to take the laugh back."},
+    {s:null,h:"Laughs count",t:"Laughs settle ties and win the night’s awards. On everyone’s phones, the played Reply with the most laughs earns its writer a Crowd Pick point. At the end, tonight’s cards and laughs go to Nick’s sheet with no names."}],
+  judge:[{s:"[data-swipe]",h:"Swipe to judge",t:"Swipe right to pick the winner, left to knock a Reply out, and up or down to look through them."},
+    {s:".jbar",h:"Or tap",t:"Out and Pick do the same thing, and the arrows move through the Replies."},
+    {s:"#jpick,.jbar",h:"Undo",t:"Picked the wrong one? The winner screen shows Undo for 3 seconds before it locks in."}]};
+let TOUR=null,HOWTO_TRIED=false;const TRIED={};
+function tourKind(){try{if(app.querySelector("[data-swipe]")&&app.querySelector("#jpick"))return "judge";if(app.querySelector(".hand"))return "hand"}catch(e){}return null}
+function tourEnd(){if(TOUR){try{TOUR.o.remove()}catch(e){}TOUR=null}}
+function showHowto(kind){HOWTO_TRIED=true;kind=TOURS[kind]?kind:(tourKind()||"hand");try{tourEnd();const steps=TOURS[kind];let st=0;
+  const o=document.createElement("div");o.className="coach";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","How to play");
+  const ring=document.createElement("div");ring.className="cring";const tip=document.createElement("div");tip.className="ctip";o.appendChild(ring);o.appendChild(tip);
+  const find=()=>{const q=steps[st].s;if(!q)return null;for(const x of q.split(",")){const el=app.querySelector(x.trim());if(el)return el}return null};
+  const place=()=>{try{const el=find(),r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null,vh=window.innerHeight||700;
+    if(r&&r.width){const pd=8,below=r.bottom+pd+12,above=r.top-pd-12;o.classList.remove("free");
+      ring.style.cssText=`display:block;left:${r.left-pd}px;top:${r.top-pd}px;width:${r.width+2*pd}px;height:${r.height+2*pd}px`;
+      tip.style.cssText=vh-below>=above?`top:${Math.min(below,vh-190)}px`:`bottom:${Math.max(12,vh-above)}px`}
+    else{o.classList.add("free");ring.style.cssText="display:none";tip.style.cssText="top:50%;transform:translateY(-50%)"}}catch(e){}};
+  const paint=()=>{const x=steps[st];tip.innerHTML=`<div class="hstep">${st+1} of ${steps.length}</div><h3>${x.h}</h3><p>${x.t}</p><div class="hbtns"><button class="btn ghost small" data-hskip>Skip</button><button class="btn small" data-hnext>${st<steps.length-1?"Next":"Got it"}</button></div>`;
+    const el=find();if(el&&el.scrollIntoView)try{el.scrollIntoView({block:"center",inline:"nearest"})}catch(e){}place()};
+  const done=()=>{store.set('wys-tour-'+kind,true);tourEnd()};
+  o.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();sfxClick();if(e.target.closest&&e.target.closest("[data-hskip]"))return done();st++;if(st>=steps.length)return done();paint()});
+  document.body.appendChild(o);TOUR={o,kind,place};paint()}catch(e){}}
+if(window.addEventListener)window.addEventListener("resize",()=>{if(TOUR)TOUR.place()});
 const lastIn=(ko,n)=>{const left=[];for(let k=0;k<n;k++)if(!ko.includes(k))left.push(k);return left.length===1?left[0]:-1};
 const nextIn=(ko,n,i)=>{for(let s=1;s<=n;s++){const k=(i+s)%n;if(!ko.includes(k))return k}return i};
 function judgeHTML(o){
@@ -1479,13 +1520,13 @@ function hdraw(n){const out=[];for(let i=0;i<n;i++){if(!H.rdeck.length){const he
 function hchat(){const ok=i=>!EVERYBODY.includes(CH[i]);if(!H.cdeck.length)H.cdeck=freshFirst(shuffle(HIDX[H.heat].c.filter(ok)),"c",i=>CH[i]);const c=H.cdeck.pop();seenAdd("c",CH[c]);return c}
 function pub(){
   const judging=H.phase==="judge"||H.phase==="won";
-  return {code:H.code,ep:H.epoch,ver:H.ver,dv:DV,ph:H.phase,r:H.round,t:H.phase==="lobby"?Math.min(H.rounds||10,phoneMax()):(H.total||0),mx:H.phase==="lobby"?phoneMax():0,heat:H.heat,host:myPid,call:H.phase==="end"?null:callOK(H.call),
-    sel:H.sel||null,c:H.chat==null?null:H.chat,q:H.q||null,n:H.need||1,
+  return {code:H.code,ep:H.epoch,gm:H.gm|0,ver:H.ver,dv:DV,ph:H.phase,r:H.round,t:H.phase==="lobby"?Math.min(H.rounds||10,phoneMax()):(H.total||0),mx:H.phase==="lobby"?phoneMax():0,heat:H.heat,host:myPid,call:H.phase==="end"?null:callOK(H.call),
+    sel:H.sel||null,c:H.chat==null?null:H.chat,q:H.q||null,qn:!!(H.q&&(H.wr||[]).some(x=>x.k==="q"&&x.t===H.q&&x.ns)),n:H.need||1,
     pl:H.players.map(p=>[p.pid,p.name,p.score,p.pull,(H.lr||{})[p.pid]|0]),sc:SCENES.includes(H.scene)?H.scene:null,
     lc:judging&&H.fbl?hCrowd():null,cp:H.phase==="won"&&H.cp&&H.cp.r===H.round?H.cp:null,ag:H.phase==="won"&&!!H.again,
-    au:H.phase==="won"?H.order.map(i=>H.subs[i].pid):null,aw:H.phase==="end"?{big:H.big||null,lg:hLaughsGiven()}:null,rj:H.rej||[],h:H.phase==="lobby"?{}:H.hands,
+    au:H.phase==="won"?H.order.map(i=>H.subs[i].pid):null,aw:H.phase==="end"?{big:H.big?Object.assign({},H.big,{ns:nsHit(H.wr,[H.big.t])}):null,lg:hLaughsGiven()}:null,rj:H.rej||[],h:H.phase==="lobby"?{}:H.hands,
     in:(H.subs||[]).map(s=>s.pid),ex:H.expect||[],
-    sb:judging?H.order.map(i=>({c:H.subs[i].cards,o:H.subs[i].own})):[],
+    sb:judging?H.order.map(i=>({c:H.subs[i].cards,o:H.subs[i].own,ns:!!H.subs[i].ns})):[],
     w:H.phase==="won"?H.win:null,wp:H.phase==="won"?H.subs[H.order[H.win]].pid:null,rc:H.phase==="end"?hRecap():null};
 }
 function send(){
@@ -1496,13 +1537,13 @@ function send(){
 function hStart(){
   if(H.players.length<3)return;
   hFbReset();H.cdeck=[];H.rdeck=[];H.round=0;H.total=Math.min(H.rounds||10,phoneMax());H.log=[];H.read={clean:0,cheeky:0,raw:0,own:0};
-  H.players.forEach(p=>{p.score=0;p.pull=1});H.lr={};H.cpr={};H.cp=null;H.big=null;H.lastWp=null;H.again=false;
+  H.players.forEach(p=>{p.score=0;p.pull=1});H.gm=(H.gm|0)+1;H.lr={};H.cpr={};H.cp=null;H.big=null;H.lastWp=null;H.again=false;
   H.hands={};H.players.forEach(p=>H.hands[p.pid]=hdraw(H.hand-WILD).concat(Array(WILD).fill(-1)));H.wr=[];H.wroteQ=false;
   hRound();
 }
 function hFbReset(){H.fbh={};H.fbl={};H.fbt={};H.fbq={};H.played=[]}
 function hLike(pid,lk){
-  if(!lk||typeof lk!=="object"||lk.ep!==H.epoch||!H.fbh)return false;
+  if(!lk||typeof lk!=="object"||lk.ep!==H.epoch||(lk.gm|0)!==(H.gm|0)||!H.fbh)return false;
   if(!H.players.some(p=>p.pid===pid))return false;
   let ch=false;
   const hh=[...new Set((Array.isArray(lk.h)?lk.h:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<RP.length))].slice(0,80);
@@ -1668,13 +1709,13 @@ async function connect(role,code){
 }
 function onState(d){applyState(d)}
 function lkFor(d){
-  if(!M.lk||M.lk.ep!==d.ep){const s=store.get('cg-lk',null);M.lk=s&&s.ep===d.ep&&s.code===M.code&&Array.isArray(s.h)&&Array.isArray(s.g)?{ep:d.ep,code:M.code,h:s.h,r:s.r,g:s.g,q:Number.isInteger(s.q)?s.q:-1}:{ep:d.ep,code:M.code,h:[],r:-1,g:[],q:-1}}
-  if(d.ph==="lobby"&&(M.lk.h.length||M.lk.g.length||M.lk.q>=0)){M.lk={ep:d.ep,code:M.code,h:[],r:-1,g:[],q:-1};sendLk(false)}
+  const newGm=!!(M.lk&&M.lk.ep===d.ep&&(M.lk.gm|0)!==(d.gm|0));if(!M.lk||M.lk.ep!==d.ep||newGm){const s=store.get('cg-lk',null);M.lk=s&&s.ep===d.ep&&(s.gm|0)===(d.gm|0)&&s.code===M.code&&Array.isArray(s.h)&&Array.isArray(s.g)?{ep:d.ep,gm:d.gm|0,code:M.code,h:s.h,r:s.r,g:s.g,q:Number.isInteger(s.q)?s.q:-1}:{ep:d.ep,gm:d.gm|0,code:M.code,h:[],r:-1,g:[],q:-1}}
+  if(d.ph==="lobby"&&(M.lk.h.length||M.lk.g.length||M.lk.q>=0)){M.lk={ep:d.ep,gm:d.gm|0,code:M.code,h:[],r:-1,g:[],q:-1};sendLk(false)}
   return M.lk;
 }
 function sendLk(doRender){
   store.set('cg-lk',M.lk);
-  const o={ep:M.lk.ep,h:M.lk.h.slice(0,80),r:M.lk.r,g:M.lk.g.slice(0,20),q:M.lk.q};
+  const o={ep:M.lk.ep,gm:M.lk.gm|0,h:M.lk.h.slice(0,80),r:M.lk.r,g:M.lk.g.slice(0,20),q:M.lk.q};
   if(M.role==="host"&&H){if(hLike(myPid,o)&&/^(judge|won|end)$/.test(H.phase))send()}
   else if(M.rm)M.rm.presence({lk:o}).catch(()=>{});
   if(doRender)render();
@@ -1718,7 +1759,7 @@ function act(kind,payload){
 
 /* ---- views ---- */
 const nameOf=(d,pid)=>{const p=d.pl.find(x=>x[0]===pid);return p?p[1]:"Someone"};
-function mTop(right){const d=M.st;return `<div class="top"><span class="brand">Weh Yuh Seh?</span>${callBtn(d)}<span class="pill"><i class="live ${M.conn?"":"off"}" aria-hidden="true"></i>Room ${esc((M.code||"").toUpperCase())}${right?` · ${right}`:""}</span>${helpBtn()}${muteBtn()}</div>`}
+function mTop(right){const d=M.st;return `<div class="top"><span class="brand">Weh Yuh Seh?</span>${callBtn(d)}<span class="pill"><i class="live ${M.conn?"":"off"}" aria-hidden="true"></i>Room ${esc((M.code||"").toUpperCase())}${right?` · ${right}`:""}</span>${d&&d.ph==="lobby"?musicBtn():""}${helpBtn()}${muteBtn()}</div>`}
 function roster(d,mark){return `<div class="roster">${d.pl.map(p=>`<span class="tagp ${mark&&mark(p[0])?"done":""} ${p[0]===myPid?"me":""}">${esc(p[1])}${p[0]===d.host?" · host":""}</span>`).join("")}</div>`}
 function hostBar(extra){return M.role==="host"?extra:""}
 function vM(){
@@ -1782,8 +1823,8 @@ function vMPlay(d){
   return `${mTop(prog)}<div class="stage" style="justify-content:flex-start">
   <div class="note">${esc(nameOf(d,d.sel))} is the Selector</div>
   <div class="card ${ui.sel.length?"combo":"chat"}" style="min-height:150px" data-mq>${ui.sel.length?compose(chat,picks):chatHTML(chat)}<span class="tag">Chat</span>${lkFor(d).q===d.r?LK:""}</div><button class="sronly" data-mf-mq aria-label="Mark funny: the question">Mark funny</button>
-  ${d.r===0?TESTNOTE:""}<div class="note">${(M.ui.sent&&M.ui.sent.r===d.r)?"That play didn't go through. Pick again.":swapping?"Swapping your card…":ui.swap?"Tap the card you want to swap.":d.n>1?`Pick ${d.n} in order.`:"Tap a Reply. Swipe for more."} Hold any card that makes you laugh.</div>
-  <div class="hand deal ${ui.swap?"swap":""}">${hand.map((c,i)=>{const k=ui.sel.indexOf(i);const card=`<button class="card reply ${c===-1?"duppy":""} ${k>-1?"sel":""}" data-mcard="${i}" style="animation-delay:${i*60}ms">${c===-1?"Blank card. Write your own Reply, ten words max.":esc(RP[c]||"")}<span class="tag">${c===-1?"Blank":"Reply"}</span>${k>-1&&d.n>1?`<span class="num">${k+1}</span>`:""}${c!==-1&&lkFor(d).h.includes(c)?LK:""}</button>`;return c===-1?card:`<div class="hc">${card}<button class="sronly" data-mf-mhand="${c}" aria-label="Mark funny: ${esc(RP[c]||"")}">Mark funny</button></div>`}).join("")}</div>
+  <div class="note">${(M.ui.sent&&M.ui.sent.r===d.r)?"That play didn't go through. Pick again.":swapping?"Swapping your card…":ui.swap?"Tap the card you want to swap.":d.n>1?`Pick ${d.n} in order.`:"Tap a Reply. Swipe for more."} Hold any card that makes you laugh.</div>
+  <div class="hand deal ${ui.swap?"swap":""}">${hand.map((c,i)=>{const k=ui.sel.indexOf(i);const card=`<button class="card reply ${c===-1?"duppy":""} ${k>-1?"sel":""}" data-mcard="${i}" style="animation-delay:${120+i*80}ms">${c===-1?"Blank card. Write your own Reply, ten words max.":esc(RP[c]||"")}<span class="tag">${c===-1?"Blank":"Reply"}</span>${k>-1&&d.n>1?`<span class="num">${k+1}</span>`:""}${c!==-1&&lkFor(d).h.includes(c)?LK:""}</button>`;return c===-1?card:`<div class="hc">${card}<button class="sronly" data-mf-mhand="${c}" aria-label="Mark funny: ${esc(RP[c]||"")}">Mark funny</button></div>`}).join("")}</div>
   ${hasDuppy?`<input type="text" id="mown" maxlength="100" placeholder="Your Reply, ten words max" value="${esc(ui.own)}" aria-label="Your own Reply"><label class="nosave"><input type="checkbox" id="mns" ${ui.ns?"checked":""}> Don’t save my card to Nick’s sheet</label>`:""}
   </div>
   <div class="bar"><button class="btn ghost small" id="mpull" ${pull?"":"disabled"}>${ui.swap?"Cancel":`Pull up${pull?"":" used"}`}</button><button class="btn" id="mplay" ${ready?"":"disabled"}>Play it</button></div>`;
@@ -1825,7 +1866,7 @@ function vMWon(d){
   const s=d.sb[d.w],chat=(d.q||CH[d.c]),last=d.r+1>=d.t,lc=d.lc||[],cp=d.cp,au=d.au||[];
   const others=d.sb.map((x,k)=>k).filter(k=>k!==d.w);
   return `${mTop(`Round ${d.r+1} of ${d.t}`)}<div class="stage"><div class="burst"><div class="stamp${M.ui.cel===d.r?" settled":""}" data-stamp>${esc(stampFor(d.r,d.ag))}</div><div class="who">${esc(nameOf(d,d.wp))}</div></div>
-  <div class="card combo win flood" data-mhold="${d.w}">${compose(chat,subTexts(s))}<span class="tag">Round winner</span>${lolOn(d,d.w)?LK:""}</div><button class="sronly" data-mf-mlol="${d.w}" aria-label="Mark funny: the winning answer">Mark funny</button>${shareBtn({chat,texts:subTexts(s)},"Round winner")}
+  <div class="card combo win flood" data-mhold="${d.w}">${compose(chat,subTexts(s))}<span class="tag">Round winner</span>${lolOn(d,d.w)?LK:""}</div><button class="sronly" data-mf-mlol="${d.w}" aria-label="Mark funny: the winning answer">Mark funny</button>${shareBtn({chat,texts:subTexts(s)},"Round winner",!!s.ns||!!d.qn)}
   ${lc[d.w]?`<div class="midead on in">MI DEAD! ×${lc[d.w]}</div>`:""}
   ${cp?`<div class="cpick"><b>Crowd Pick +${CROWD_PICK_POINTS}</b><span>${esc(nameOf(d,cp.pid))} · MI DEAD! ×${cp.n}</span></div>`:""}
   ${others.length?`<div class="list rlist">${others.map(k=>`<div class="mini" data-mhold="${k}">${compose(chat,subTexts(d.sb[k])).replace(/<b class="fill">/g,'<b>')}<small>${au[k]?esc(nameOf(d,au[k])):""}${lc[k]?` · MI DEAD! ×${lc[k]}`:""}${cp&&cp.k===k?" · Crowd Pick":""}</small>${lolOn(d,k)?LK:""}</div>`).join("")}</div>`:""}
@@ -1847,7 +1888,7 @@ function mAward(d){
   const lg=(d.aw&&d.aw.lg)||{};const fl=Math.max(0,...d.pl.map(p=>lg[p[0]]|0));if(!fl)return "";
   const fun=d.pl.filter(p=>(lg[p[0]]|0)===fl);const big=d.aw&&d.aw.big;
   return `<div class="award"><div class="aw-h">Funniest Pon Di Table</div><div class="who">${fun.map(p=>esc(p[1])).join(" and ")}</div><p class="note">Threw ${fl} ${fl===1?"laugh":"laughs"} tonight. Bragging rights only.</p>
-  ${big&&big.t?`<div class="card reply replay"><span class="atext">${esc(big.t)}</span><span class="midead in on">MI DEAD! ×${big.n|0}</span></div><p class="note">Biggest laugh of the night, by ${esc(nameOf(d,big.pid))}</p>${shareBtn({full:big.t},"Biggest laugh of the night")}`:""}</div>`;
+  ${big&&big.t?`<div class="card reply replay"><span class="atext">${esc(big.t)}</span><span class="midead in on">MI DEAD! ×${big.n|0}</span></div><p class="note">Biggest laugh of the night, by ${esc(nameOf(d,big.pid))}</p>${shareBtn({full:big.t},"Biggest laugh of the night",!!big.ns)}`:""}</div>`;
 }
 function vMEnd(d){
   const wn=mWinners(d),tops=wn.tops;
@@ -1869,7 +1910,7 @@ function bindM(){
       const d=M.st;if(!d)return;
   if(M.role==="host"){
     on("hstart",()=>{buzz(10);hStart()});app.querySelectorAll("[data-hround]").forEach(b=>b.onclick=()=>{H.rounds=Math.min(phoneMax(),Math.max(1,Math.min(H.rounds||10,phoneMax())+(+b.dataset.hround)));setup.rounds=H.rounds;store.set('cg-setup',setup);send()});on("hcallset",()=>{const el=document.getElementById("hcall");const v=el?el.value.trim():"";const u=callOK(v);M.callDraft=null;if(v&&!u){M.callDraft=v;const n=document.getElementById("hcallnote");if(n)n.textContent="That link won\u2019t work here. Use a WhatsApp, FaceTime, Google Meet or Zoom call link that starts with https.";return}H.call=u;send()});on("hcallclear",()=>{H.call=null;send()});{const el=document.getElementById("hcall");if(el)el.oninput=()=>{M.callDraft=el.value};}on("hcard",hNewCard);on("hgo",hJudge);on("hnext",hNext);
-    on("hagain",()=>{flushSave();hFbReset();H.players.forEach(p=>{p.score=0;p.pull=1});if(H.players.length>=3)hStart();else{H.phase="lobby";send()}});
+    on("hagain",()=>{flushSave();clearLaughs();hFbReset();H.players.forEach(p=>{p.score=0;p.pull=1});if(H.players.length>=3)hStart();else{H.phase="lobby";send()}});
     app.querySelectorAll("[data-kick]").forEach(b=>b.onclick=()=>hostKick(b.dataset.kick));
     on("hcopy",()=>{const r=H.read;const txt=["Weh Yuh Seh? game notes (phone play)","Heat "+({family:"Full deck, including After Dark",mixed:"Full deck, including After Dark",dark:"After Dark only"}[H.heat])+", "+H.players.length+" players, "+H.log.length+" rounds","Replies read aloud: "+`${r.clean} clean, ${r.cheeky} cheeky, ${r.raw} raw, ${r.own} written`,"","Winners:"].concat(H.log.map(l=>"- "+fillWith(l.chat,(k,before)=>"[ "+(l.reply==null?"Duppy":adj(before,(l.t&&l.t[k])||l.reply))+" ]")),recapLines(hRecap())).filter((l,_,a,sec=nsMatch(hRecap()))=>!sec(l)).join("\n");const out=document.getElementById("copied");navigator.clipboard.writeText(txt).then(()=>{out.textContent="Copied."}).catch(()=>{out.textContent="Copy didn't work here. Take a screenshot instead."})});
   }
