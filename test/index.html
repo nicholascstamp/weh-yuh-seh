@@ -1436,7 +1436,7 @@ function riddimBar(a,to,t,k,b){const at=x=>Math.max(0,t+x-a.currentTime);
   (k%2?[[.5,1],[1,1.26],[1.5,1.5],[2.5,1.68],[3,1.5]]:[[.5,1],[1,1.19],[1.5,1.5],[2.5,1.335],[3,1.19]]).forEach(([x,m])=>{const f=R*m;
     tone(a,{t:at(x*b),f,type:"triangle",dur:b*.45,pk:.5,att:.01,to});tone(a,{t:at(x*b),f:f*2,type:"sawtooth",dur:b*.4,pk:.12,lp:900,att:.01,to})});
 }
-const RIDDIM_LOOP=[0,0]; // loop points in seconds, set from the file (0,0 = the whole file)
+const RIDDIM_LOOP=[0,20.5714]; // loop points in seconds, set from the file (0,0 = the whole file)
 function lobbyLoopStart(){if(MUS_RUN)return;const a=ac();if(!a)return;
   const run=a.createGain();run.gain.setValueAtTime(0,a.currentTime);run.gain.linearRampToValueAtTime(1,a.currentTime+3);run.connect(MUSB);
   if(SND.riddim){try{const s=a.createBufferSource();s.buffer=SND.riddim;s.loop=true;if(RIDDIM_LOOP[1]>RIDDIM_LOOP[0]){s.loopStart=RIDDIM_LOOP[0];s.loopEnd=RIDDIM_LOOP[1]}
