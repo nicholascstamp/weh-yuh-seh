@@ -155,6 +155,11 @@ input[type=text]{font:16px -apple-system,BlinkMacSystemFont,"SF Pro Display","Se
 .ctip{position:fixed;left:50%;translate:-50% 0;width:min(340px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);cursor:default}
 .ctip h3{margin:2px 0 4px;font-size:20px}.ctip p{margin:0 0 12px;line-height:1.35;font-size:16px}.ctip .hstep{font-size:12px;font-weight:700;opacity:.6}.ctip .hbtns{display:flex;justify-content:space-between;gap:10px}
 .mute.mus[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.sndwrap{position:relative;display:inline-flex}
+.sndbtn{min-height:44px;border-radius:22px;padding:0 14px;border:1px solid var(--line);background:rgba(11,13,11,.45);color:var(--cream);font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.sndbtn[aria-expanded="true"]{border-color:var(--gold)}
+.sndpop{position:absolute;right:0;top:52px;z-index:60;width:250px;background:#151915;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);text-align:left}
+.sndpop[hidden]{display:none}.sndpop h3{margin:0 0 8px}.sndpop .chips{flex-direction:column;align-items:stretch}.sndpop .chip{width:100%}
 #app.still .fan .card{animation:bob 6s ease-in-out infinite}
 #app.still .swap .reply{animation:wiggle .5s infinite alternate}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -723,7 +728,7 @@ function render(){
 function top(right){return `<div class="top"><span class="brand">Weh Yuh Seh?</span><span class="tright">${right?`<span class="pill">${right}</span>`:""}${helpBtn()}${muteBtn()}</span></div>`}
 function vSetup(){
   const m=setup.mode;
-  return `<div class="top home"><span></span><span class="tright">${musicBtn()}${muteBtn()}</span></div>
+  return `<div class="top home"><span></span><span class="tright">${soundBtn()}${muteBtn()}</span></div>
   <div class="logo-wrap"><h1 class="logo" aria-label="Weh Yuh Seh?"><span class="l1">Weh Yuh</span><span class="l2">Seh?</span></h1><p class="tagline">The Jamaican party card game</p></div>
   <div class="fan deal" aria-hidden="true">
     <div class="card chat">Granny cure fi every sickness: <span class="blank"></span><span class="tag">Chat</span></div>
@@ -744,7 +749,7 @@ function vSetup(){
   ${heatHand()}
   <h3>Rounds</h3><div class="stepper"><button class="chip" data-rstep="-1" aria-label="Fewer rounds">−</button><b id="rcount" aria-live="polite">${Math.min(setup.rounds,oneMax())}</b><button class="chip" data-rstep="1" aria-label="More rounds">+</button></div><p class="note" style="margin:6px 0 0">Up to ${oneMax()} rounds for ${Math.max(3,setup.names.length)} players before any card comes back.</p>
   <h3>Clock</h3><div class="chips"><button class="chip" data-timer aria-pressed="${setup.timer!==false}">${setup.timer!==false?"60 seconds a turn":"Clock off"}<small>${setup.timer!==false?"90 to write a card · from round 2":"No time limit"}</small></button></div>
-  ${fxChip()}</div>`:""}</div>
+</div>`:""}</div>
   <div class="bar"><button class="btn ghost small" id="rules">How to play</button><button class="btn" id="go">Deal</button></div>`}`;
 }
 /* Game settings: one row with the current picks; tap to open the choices. */
@@ -761,7 +766,7 @@ function vManySetup(){
   const h=store.get('cg-host',null);const resume=h&&h.code&&h.phase!=="end";
   return `<div class="panel"><h2 style="margin-top:0">Your name</h2><input type="text" id="me" value="${esc(setup.me)}" placeholder="Name the table will see" maxlength="16" aria-label="Your name"></div>
   <div class="panel"><h2 style="margin-top:0">Join a game</h2><div class="join"><input type="text" id="jcode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code"><button class="btn small" id="join">Join</button></div><p class="note" style="margin:8px 0 0">Get the code from the host's phone.</p></div>
-  <div class="panel"><h2 style="margin-top:0">Or host it</h2>${gsetRow(gsetSummary(false))}${gsetOpen?`<div class="gbody" id="gbody">${heatHand()}${fxChip()}</div>`:""}
+  <div class="panel"><h2 style="margin-top:0">Or host it</h2>${gsetRow(gsetSummary(false))}${gsetOpen?`<div class="gbody" id="gbody">${heatHand()}</div>`:""}
   <p class="note" style="margin:10px 0 0">The host's phone runs the game. Everyone plays their hand on their own phone, and the Selector reads out loud.</p></div>
   <div class="bar"><button class="btn ghost small" id="rules">How to play</button>${resume?`<button class="btn ghost small" id="resume">Resume ${esc(String(h.code).toUpperCase())}</button>`:""}<button class="btn" id="host">Host a game</button></div>`;
 }
@@ -1040,7 +1045,6 @@ function bind(){
     app.querySelectorAll("[data-rstep]").forEach(b=>b.onclick=()=>{setup.rounds=Math.min(oneMax(),Math.max(3,Math.min(setup.rounds,oneMax())+(+b.dataset.rstep)));store.set('cg-setup',setup);render()});
     app.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{setup.play=b.dataset.play;store.set('cg-setup',setup);render()});
     app.querySelectorAll("[data-gset]").forEach(b=>b.onclick=()=>{gsetOpen=!gsetOpen;render();if(gsetOpen)document.getElementById("gbody")?.scrollIntoView?.({block:"nearest",behavior:"smooth"})});
-    app.querySelectorAll("[data-sfx]").forEach(b=>b.onclick=()=>{store.set('wys-sfx',!sfxOn());render()});
     app.querySelectorAll("[data-timer]").forEach(b=>b.onclick=()=>{setup.timer=setup.timer===false;store.set('cg-setup',setup);render()});
     const me=document.getElementById("me");if(me)me.oninput=()=>{setup.me=me.value;store.set('cg-setup',setup)};
     const jc=document.getElementById("jcode");if(jc){jc.oninput=()=>{jc.value=jc.value.replace(/[^a-z0-9]/gi,"").slice(0,4).toUpperCase()};jc.onkeydown=e=>{if(e.key==="Enter")document.getElementById("join")?.click()}}
@@ -1322,6 +1326,14 @@ const muted=()=>!!store.get('wys-mute',false);
 const musicBtn=()=>`<button class="mute mus" data-mtog aria-pressed="${lobbyMusicOn()}" aria-label="${lobbyMusicOn()?"Lobby music on":"Lobby music off"}">♫</button>`;
 function clearLaughs(){try{document.querySelectorAll(".lw").forEach(e=>e.remove())}catch(e){}}
 if(window.addEventListener)window.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("[data-mtog]");if(!b)return;e.preventDefault();store.set('wys-lobbymusic',!lobbyMusicOn());render()},true);
+let sndOpen=false;
+const soundBtn=()=>`<span class="sndwrap"><button class="sndbtn" data-sndmenu aria-expanded="${sndOpen}" aria-haspopup="true">🔊 Sound</button><div class="sndpop" role="group" aria-label="Sound" ${sndOpen?"":"hidden"}><h3>Sound</h3><div class="chips">
+<button class="chip" data-mtog aria-pressed="${lobbyMusicOn()}">Music ${lobbyMusicOn()?"on":"off"}<small>Lobby riddim</small></button>
+<button class="chip" data-sfx aria-pressed="${sfxOn()}">Effects ${sfxOn()?"on":"off"}<small>Horns, siren, pull up, cards</small></button></div></div></span>`;
+if(window.addEventListener)window.addEventListener("click",e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  if(t.closest("[data-sndmenu]")){e.preventDefault();sndOpen=!sndOpen;render();return}
+  if(t.closest("[data-sfx]")){e.preventDefault();store.set('wys-sfx',!sfxOn());render();return}
+  if(sndOpen&&!t.closest(".sndwrap")){sndOpen=false;document.querySelectorAll(".sndpop").forEach(p=>p.hidden=true);document.querySelectorAll("[data-sndmenu]").forEach(b=>b.setAttribute("aria-expanded","false"))}},true);
 const muteBtn=()=>`<button class="mute" data-mute aria-pressed="${muted()}" aria-label="${muted()?"Sound off":"Sound on"}">${muted()?"🔇":"🔊"}</button>`;
 /* ===== Sound (Dec 5, Duet): everything synthesized in code (Web Audio), no files, no licensing.
    One master bus: every sound goes into MB, through a gentle high-pass (phone speakers can't play deep bass)
@@ -1993,7 +2005,7 @@ function act(kind,payload){
 
 /* ---- views ---- */
 const nameOf=(d,pid)=>{const p=d.pl.find(x=>x[0]===pid);return p?p[1]:"Someone"};
-function mTop(right){const d=M.st;return `<div class="top"><span class="brand">Weh Yuh Seh?</span>${callBtn(d)}<span class="pill"><i class="live ${M.conn?"":"off"}" aria-hidden="true"></i>Room ${esc((M.code||"").toUpperCase())}${right?` · ${right}`:""}</span>${d&&d.ph==="lobby"?musicBtn():""}${helpBtn()}${muteBtn()}</div>`}
+function mTop(right){const d=M.st;return `<div class="top"><span class="brand">Weh Yuh Seh?</span>${callBtn(d)}<span class="pill"><i class="live ${M.conn?"":"off"}" aria-hidden="true"></i>Room ${esc((M.code||"").toUpperCase())}${right?` · ${right}`:""}</span>${d&&d.ph==="lobby"?soundBtn():""}${helpBtn()}${muteBtn()}</div>`}
 function roster(d,mark){return `<div class="roster">${d.pl.map(p=>`<span class="tagp ${mark&&mark(p[0])?"done":""} ${p[0]===myPid?"me":""}">${esc(p[1])}${p[0]===d.host?" · host":""}</span>`).join("")}</div>`}
 function hostBar(extra){return M.role==="host"?extra:""}
 function vM(){
