@@ -288,15 +288,11 @@ body.inround .jstage .note,body.inround .jhint{background:rgba(11,13,11,.68);bor
 /* chrome */
 .top{background:rgba(11,13,11,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--cream);border-bottom:3px solid var(--green);box-shadow:none}
 .top.home{background:transparent;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-/* lite scene: big screens (foldable inner screens, tablets) and phones that measure slow */
+/* lite scene: big screens only (foldable inner screens, tablets); phones animate as before */
 @media (min-width:600px){#scene *{animation:none!important}
 #scene{will-change:transform;transform:translateZ(0)}
 .top,.panel,.panel.test{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .top:not(.home){background:rgba(11,13,11,.9)}.panel,.panel.test{background:rgba(11,13,11,.88)}}
-body.lite #scene *{animation:none!important}
-body.lite #scene{will-change:transform;transform:translateZ(0)}
-body.lite .top,body.lite .panel,body.lite .panel.test{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-body.lite .top:not(.home){background:rgba(11,13,11,.9)}body.lite .panel,body.lite .panel.test{background:rgba(11,13,11,.88)}
 .brand{font-family:WysSign,Impact,sans-serif;color:var(--gold);font-weight:400;text-shadow:0 2px 0 var(--deep)}
 .tright{display:flex;align-items:center;gap:8px}
 .top .pill,.pill{color:var(--cream);border-color:var(--line);background:transparent}
@@ -1356,13 +1352,6 @@ function setScene(){
     const inr=M?!!(M.st&&/^(write|play|judge|won)$/.test(M.st.ph)&&!M.err):!!(S&&S.R&&!/^(setup|rules|end)$/.test(S.screen||""));
     b.classList.toggle("inround",inr)}catch(e){}
 }
-// slow screens: watch about 90 frames once after load; if more than 25 take over 30 ms, switch the scene to lite
-(function(){try{if(typeof requestAnimationFrame!=="function"||!document.body||!document.body.classList)return;
-  if((window.innerWidth||0)>=600)return;
-  const SLOW=34,N=150;
-  const win=done=>{let d=[],p=0;const f=t=>{if(document.hidden){d=[];p=0;setTimeout(()=>requestAnimationFrame(f),2000);return}
-    if(p)d.push(t-p);p=t;if(d.length<N)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);done(d[N>>1])}};requestAnimationFrame(f)};
-  setTimeout(()=>win(m1=>{if(m1<SLOW)return;setTimeout(()=>win(m2=>{if(m2>=SLOW)document.body.classList.add("lite")}),3000)}),6000)}catch(e){}})();
 const muted=()=>!!store.get('wys-mute',false);
 // lobby music on/off, right in the lobby's top bar
 function clearLaughs(){try{document.querySelectorAll(".lw").forEach(e=>e.remove())}catch(e){}}
