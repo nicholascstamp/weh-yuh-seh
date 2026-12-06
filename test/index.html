@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Weh Yuh Seh? v7 preview (not live, auto-save off)</title>
-<!-- V7 PREVIEW COPY (not live), built by Duet Dec 5, 2026 on top of v3.2 (live e80dae0). Auto-save is OFF.
+<title>Weh Yuh Seh? v8 preview (not live, auto-save off)</title>
+<!-- V8 PREVIEW COPY (not live), built by Duet Dec 5, 2026 on top of v3.2 (live e80dae0). Auto-save is OFF.
      Hosted at weh-yuh-seh/test/. Adds: Fluffy card, Bun it weak-card taps, round clock (60/90 s from round 2),
-     night recap share card (no names, no link, never a Don't save card), seat names for blank seats, one-gold winner card. -->
+     night recap share card, seat names for blank seats, one-gold winner card, and the Don't save fix
+     (every played line carries its own flag; text match ignores case, punctuation and a dropped a/an). -->
 <meta name="description" content="Weh Yuh Seh? The Jamaican party card game. Play on one phone or everyone’s phones.">
 <meta property="og:title" content="Weh Yuh Seh?">
 <meta property="og:description" content="The Jamaican party card game. Play on one phone or everyone’s phones.">
@@ -859,7 +860,7 @@ function onePick(i,quiet){
   buzz([12,40,20]);
   R.win=i;const w=R.subs[R.win];actor(w.p).score++;
   S.written=S.written||[];R.subs.forEach((x,k)=>{const j=x.cards.indexOf(DUPPY);if(j>-1)S.written.push({k:"a",t:x.texts[j],full:plain(R.chat,x.texts),won:k===R.win,l:ui.crowd[k]?1:0,ns:!!x.ns})});
-  S.log.push({chat:R.chat,reply:w.cards.every(c=>c!==DUPPY)?w.texts.join(" / "):null,t:w.texts,crowd:Object.keys(ui.crowd).filter(k=>ui.crowd[k]).map(k=>R.subs[k].texts.join(" / ")),ct:Object.keys(ui.crowd).filter(k=>ui.crowd[k]).map(k=>R.subs[k].texts)});
+  S.log.push({chat:R.chat,reply:w.cards.every(c=>c!==DUPPY)?w.texts.join(" / "):null,t:w.texts,crowd:Object.keys(ui.crowd).filter(k=>ui.crowd[k]).map(k=>R.subs[k].texts.join(" / ")),ct:Object.keys(ui.crowd).filter(k=>ui.crowd[k]).map(k=>R.subs[k].texts),ns:!!R.qns||!!w.ns,cns:Object.keys(ui.crowd).filter(k=>ui.crowd[k]).map(k=>!!R.qns||!!R.subs[k].ns)});
   S.lr=S.lr||{};S.bigs=S.bigs||[];R.subs.forEach((x,k)=>{if(ui.crowd[k]){S.lr[x.p]=(S.lr[x.p]|0)+1;S.bigs.push({p:x.p,t:plain(R.chat,x.texts),c:R.chat,x:x.texts,ns:!!R.qns||!!x.ns})}});
   R.again=!S.tie&&S.lastWinP===w.p&&S.lastWinR===S.round-1;S.lastWinP=w.p;S.lastWinR=S.round;
   R.landed=!!quiet;S.screen="won";if(quiet)lastScr="won"+S.round;render();if(!quiet)celebrate();
@@ -905,14 +906,21 @@ function standings(){
 }
 
 // Cards ticked Don't save: kept off the sheet and out of Copy notes, wherever their words show up
+/* Dec 5 fix (dot): a written card changes when it lands in the sentence (first letter lowercased, "a"/"an" dropped),
+   so the match ignores case, punctuation and a leading a/an. Every played line also carries its own Don't save flag
+   from the moment it is played (rc.px: the finished private lines), so no line depends on the text match alone. */
+const nrm=t=>String(t==null?"":t).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[’'`]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 function nsMatch(rc){
-  const ws=(rc.wr||[]).filter(x=>x.ns),as=ws.filter(x=>x.k==="a").map(x=>String(x.t||"").trim()).filter(Boolean);
-  const qs=ws.filter(x=>x.k==="q").map(x=>new RegExp(String(x.t).split("___").map(p=>p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("[\\s\\S]*?")));
-  return t=>{t=String(t);return as.some(a=>t.includes(a))||qs.some(r=>r.test(t))};
+  const ws=(rc.wr||[]).filter(x=>x&&x.ns);
+  const as=[].concat(...ws.filter(x=>x.k==="a").map(x=>{const a=nrm(x.t);return [a,a.replace(/^an? /,"")]})).filter(a=>a.length>0);
+  const qs=ws.filter(x=>x.k==="q").map(x=>new RegExp(String(x.t).split("___").map(p=>nrm(p).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join(".*?")));
+  const px=new Set((rc.px||[]).map(nrm).filter(Boolean));
+  ws.forEach(x=>{if(x.full)px.add(nrm(x.full))});
+  return t=>{const n=nrm(t);return px.has(n)||as.some(a=>n.includes(a))||qs.some(r=>r.test(n))};
 }
 function cleanRc(rc){
   const s=nsMatch(rc);
-  return Object.assign({},rc,{w:(rc.w||[]).filter(x=>!s(x)),l:(rc.l||[]).filter(([x])=>!s(x)),q:(rc.q||[]).filter(([x])=>!s(x)),n:(rc.n||[]).filter(([x])=>!s(x)),k:(rc.k||[]).filter(([x])=>!s(x)),wr:(rc.wr||[]).filter(x=>!x.ns)});
+  return Object.assign({},rc,{w:(rc.w||[]).filter(x=>!s(x)),l:(rc.l||[]).filter(([x])=>!s(x)),q:(rc.q||[]).filter(([x])=>!s(x)),n:(rc.n||[]).filter(([x])=>!s(x)),k:(rc.k||[]).filter(([x])=>!s(x)),wr:(rc.wr||[]).filter(x=>!x.ns),px:[]});
 }
 // Auto-save: at game end, one row per card goes to Nick's Google Form, which feeds the results Sheet. No player names.
 /* IPHONE PREVIEW COPY: auto-save is OFF in this copy. SAVE.url is empty, so game-end rows
@@ -966,7 +974,9 @@ function oneRecap(){
   const never=Object.entries(S.liked||{}).filter(([t,w])=>w.length&&!(S.played||[]).includes(t)).sort((a,b)=>b[1].length-a[1].length).map(([t,w])=>[t,w.length]);
   const q=Object.entries(S.qliked||{}).filter(([,w])=>w.length).sort((a,b)=>b[1].length-a[1].length).map(([t,w])=>[t,w.length]);
   const k=Object.values(S.bun||{}).map(e=>[e.t,e.y,1]);
-  return {w:won,l:laughs.map(x=>[x,1]),n:never,q,wr:(S.written||[]).slice(-40),k};
+  const px=[].concat(...S.log.map(l=>[l.ns?plain(l.chat,l.t||[l.reply||"(written)"]):null].concat((l.ct||[]).map((t,j)=>(l.cns||[])[j]?plain(l.chat,t):null)))).filter(Boolean);
+  (S.bigs||[]).forEach(b=>{if(b.ns)px.push(b.t)});
+  return {w:won,l:laughs.map(x=>[x,1]),n:never,q,wr:(S.written||[]).slice(-40),k,px};
 }
 function recapHTML(rc,onePhone){
   const sec=(title,empty,rows)=>`<h2>${title} · ${rows.length}</h2>${rows.length?`<div class="list">${rows.join("")}</div>`:`<p class="note">${empty}</p>`}`;
@@ -1114,7 +1124,7 @@ let SH=[];
 const SHARE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 // o: {chat,texts} for a question with its answer, or {full} for a finished sentence; tag: the label on the image
 // a card someone ticked Don't save on is never shared: true when any Don't-save written card shows up in these texts
-const nsHit=(wr,strs)=>(wr||[]).some(x=>x&&x.ns&&String(x.t||"").trim()&&strs.some(v=>v!=null&&String(v).includes(String(x.t).trim())));
+const nsHit=(wr,strs)=>{const m=nsMatch({wr});return (wr||[]).some(x=>x&&x.ns&&String(x.t||"").trim()&&strs.some(v=>v!=null&&(String(v).includes(String(x.t).trim())||m(v))))};
 function shareBtn(o,tag,priv,label){if(priv)return "";const i=SH.length;SH.push({o,tag});return `<div class="sharerow"><button class="sharebtn" data-share="${i}" aria-label="${esc(label||"Share this card")}">${SHARE_ICON}<span>${esc(label||"Share")}</span></button></div>`}
 /* Night recap card (Dec 5, Nick: "Do both"): one story image at game end with the biggest laugh of the night,
    the next top lines by laughs (round winners fill in), and the player and round count. No names, no room code,
@@ -1686,7 +1696,8 @@ function hStart(){
   H.hands={};H.players.forEach(p=>H.hands[p.pid]=hdraw(H.hand-WILD).concat(Array(WILD).fill(-1)));H.wr=[];H.wroteQ=false;
   hRound();
 }
-function hFbReset(){H.fbh={};H.fbl={};H.fbt={};H.fbq={};H.fbk={};H.played=[]}
+function hFbReset(){H.fbh={};H.fbl={};H.fbt={};H.fbq={};H.fbk={};H.fbn={};H.played=[]}
+const hQns=()=>!!(H.q&&(H.wr||[]).some(x=>x.k==="q"&&x.t===H.q&&x.ns));
 function hLike(pid,lk){
   if(!lk||typeof lk!=="object"||lk.ep!==H.epoch||(lk.gm|0)!==(H.gm|0)||!H.fbh)return false;
   if(!H.players.some(p=>p.pid===pid))return false;
@@ -1719,7 +1730,10 @@ function hRecap(){
   const q=Object.values(H.fbq||{}).filter(e=>e&&e.p&&e.p.length).map(e=>[e.q,e.p.length]).sort((a,b)=>b[1]-a[1]);
   const kc={};Object.values(H.fbk||{}).forEach(a=>(a||[]).forEach(x=>kc[x]=(kc[x]|0)+1));
   const k=Object.entries(kc).sort((a,b)=>b[1]-a[1]).map(([x,m])=>x[0]==="c"?[CH[+x.slice(1)],"question",m]:[RP[+x.slice(1)],"answer",m]).filter(e=>e[0]);
-  return {w,l:l.slice(0,40),n,wr,q,k};
+  const px=[];(H.log||[]).forEach(e=>{if(e.ns)px.push(plain(e.chat,e.t||[e.reply||"(written)"]))});
+  Object.keys(H.fbn||{}).forEach(r=>(H.fbn[r]||[]).forEach((f,i)=>{if(f&&(H.fbt[r]||[])[i])px.push(H.fbt[r][i])}));
+  (H.wr||[]).forEach(x=>{if(x.ns&&x.full)px.push(x.full)});if(H.big&&H.big.ns&&H.big.t)px.push(H.big.t);
+  return {w,l:l.slice(0,40),n,wr,q,k,px:px.slice(-120)};
 }
 function hCrowd(){
   const g=(H.fbl||{})[H.round]||{};const cnt=(H.order||[]).map(()=>0);
@@ -1797,6 +1811,7 @@ function hJudge(){
   if(!H.fbh)hFbReset();
   H.subs.forEach(s=>s.cards.forEach(c=>{if(c!==-1&&!H.played.includes(c))H.played.push(c)}));
   H.fbt[H.round]=H.order.map(i=>{const s=H.subs[i];return plain(HQ(),s.cards.map(c=>rtext(c,s.own)))});
+  H.fbn=H.fbn||{};const qn=hQns();H.fbn[H.round]=H.order.map(i=>qn||!!H.subs[i].ns);
   send();
 }
 function hWin(i){
@@ -1804,7 +1819,7 @@ function hWin(i){
   H.win=i;const s=H.subs[H.order[i]];const p=H.players.find(x=>x.pid===s.pid);if(p)p.score++;
   hCrowdPick();H.again=H.lastWp===s.pid&&H.lastR===H.round-1;H.lastWp=s.pid;H.lastR=H.round;
   H.wr=H.wr||[];H.order.forEach((si,k)=>{const x=H.subs[si];if(x.cards.includes(-1))H.wr.push({k:"a",t:x.own,full:plain(HQ(),x.cards.map(c=>rtext(c,x.own))),won:k===i,r:H.round,i:k,ns:!!x.ns})});
-  H.log.push({chat:HQ(),reply:s.cards.includes(-1)?null:s.cards.map(c=>RP[c]).join(" / "),t:s.cards.map(c=>rtext(c,s.own))});
+  H.log.push({chat:HQ(),reply:s.cards.includes(-1)?null:s.cards.map(c=>RP[c]).join(" / "),t:s.cards.map(c=>rtext(c,s.own)),ns:hQns()||!!s.ns});
   H.phase="won";send();
 }
 function hNext(){if(H.phase!=="won")return;H.round++;if(H.round>=H.total){H.phase="end";H.call=null;scheduleSave(hRecap,{mode:"Phones",deck:heatLabel(H.heat),summary:H.players.length+" players, "+(H.log||[]).length+((H.log||[]).length===1?" round":" rounds")+", phones"});send()}else hRound()}
