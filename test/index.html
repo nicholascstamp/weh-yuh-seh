@@ -288,6 +288,15 @@ body.inround .jstage .note,body.inround .jhint{background:rgba(11,13,11,.68);bor
 /* chrome */
 .top{background:rgba(11,13,11,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--cream);border-bottom:3px solid var(--green);box-shadow:none}
 .top.home{background:transparent;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* lite scene: big screens (foldable inner screens, tablets) and phones that measure slow */
+@media (min-width:600px){#scene *{animation:none!important}
+#scene{will-change:transform;transform:translateZ(0)}
+.top,.panel,.panel.test{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.top:not(.home){background:rgba(11,13,11,.9)}.panel,.panel.test{background:rgba(11,13,11,.88)}}
+body.lite #scene *{animation:none!important}
+body.lite #scene{will-change:transform;transform:translateZ(0)}
+body.lite .top,body.lite .panel,body.lite .panel.test{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.lite .top:not(.home){background:rgba(11,13,11,.9)}body.lite .panel,body.lite .panel.test{background:rgba(11,13,11,.88)}
 .brand{font-family:WysSign,Impact,sans-serif;color:var(--gold);font-weight:400;text-shadow:0 2px 0 var(--deep)}
 .tright{display:flex;align-items:center;gap:8px}
 .top .pill,.pill{color:var(--cream);border-color:var(--line);background:transparent}
@@ -1347,6 +1356,10 @@ function setScene(){
     const inr=M?!!(M.st&&/^(write|play|judge|won)$/.test(M.st.ph)&&!M.err):!!(S&&S.R&&!/^(setup|rules|end)$/.test(S.screen||""));
     b.classList.toggle("inround",inr)}catch(e){}
 }
+// slow screens: watch about 90 frames once after load; if more than 25 take over 30 ms, switch the scene to lite
+(function(){try{if(typeof requestAnimationFrame!=="function"||!document.body||!document.body.classList)return;let n=0,p=0,slow=0;
+  const f=t=>{if(p&&t-p>30)slow++;p=t;if(++n<90)requestAnimationFrame(f);else if(slow>25)document.body.classList.add("lite")};
+  setTimeout(()=>requestAnimationFrame(f),1200)}catch(e){}})();
 const muted=()=>!!store.get('wys-mute',false);
 // lobby music on/off, right in the lobby's top bar
 function clearLaughs(){try{document.querySelectorAll(".lw").forEach(e=>e.remove())}catch(e){}}
