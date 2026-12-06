@@ -1,0 +1,607 @@
+id,type,heat,text,source
+C001,Chat,Clean,Wah Granny use fi cure every sickness?,keep
+C002,Chat,Clean,"Mi hungry, wah wi a eat?",mine
+C003,Chat,Clean,Text from Mummy at 6:02 a.m.: “Call mi right now ___.”,mine
+C004,Chat,Clean,Uncle a save ___ inna di freezer since di last Olympics.,keep
+C005,Chat,Clean,"Auntie tell Mummy “nobody nuh fi know.” By Sunday, whole lane a chat bout ___.",mine
+C006,Chat,Clean,Dem shoulda never gi ___ di church mic.,keep
+C007,Chat,Clean,"Christmas a Granny yaad: ham, sorrel, rum cake an ___.",keep
+C008,Chat,Clean,Sunday dinner did nice till smaddy bring up ___.,keep
+C009,Chat,Clean,"Barber spin round di chair, an di first ting mi see: ___.",mine
+C010,Chat,Clean,Yuh turn fi draw partner. Di banker show up wid ___ instead.,mine
+C011,Chat,Clean,Domino table have one rule: nobody fi bring up ___ again.,keep
+C012,Chat,Clean,"Visa officer look pon mi papers an seh, “___, please explain.”",mine
+C014,Chat,Clean,Jamaican inna foreign will miss a wedding but dem will never ever miss ___.,mine
+C015,Chat,Clean,Suitcase two pound over. Mummy woulda leave herself before she leave di damn ___.,mine
+C016,Chat,Clean,"Western Union line, Friday evening. Di man in front a mi a send money fi ___.",keep
+C017,Chat,Clean,"Taxi man seh “one more can fit,” an now mi siddung beside ___.",keep
+C018,Chat,Clean,Deh inna Half Way Tree 12 noon pon a Monday an traffic stop dead. Wah cause it?,mine
+C019,Chat,Clean,Nine Night did quiet-quiet till smaddy bring out ___.,keep
+C020,Chat,Clean,Granny put salt cross di doorway fi keep out ___.,mine
+C021,Chat,After Dark,Di whole garrison swear dem see ___ pussy dem never know ___.,mine
+C022,Chat,Clean,Di wedding did nice. So why people still a chat ___?,mine
+C023,Chat,After Dark,Raasclaat! Auntie send eleven-minute voice note bout ___. Dead dawg?,mine
+C024,Chat,Clean,Cousin Peter seh him a entrepreneur now. Have big big ___ business.,mine
+C025,Chat,Clean,Mi go a shop fi bread an come back wid ___. Mi can explain.,keep
+C026,Chat,Clean,"Him seh “soon come.” By di time him reach, wi done deal wid ___.",keep
+C027,Chat,Clean,"___, an den pon top a dat di light gone.",mine
+C028,Chat,Clean,"Champs final, last leg, an di anchor drop di baton fi grab ___.",keep
+C029,Chat,Clean,"Mummy find ___ inna mi school bag. Phone gone, TV gone, food gone, clothes gone an she step inna mi chest. Worth it though.",mine
+C030,Chat,Clean,___. Likkle pay check done.,mine
+C031,Chat,Clean,Uncle seh dem cyaan ketch him. Today dem ketch him wid ___.,keep+prop
+C032,Chat,Clean,"Inna mi family, ___ mean sorry an ___ mean mi love yuh.",keep
+C033,Chat,Clean,"Pastor preach bout ___, then tek up second offering fi ___.",keep
+C034,Chat,Clean,"Di barrel have ___ an ___, an nuh one ting mi did ask fi.",keep
+C035,Chat,Clean,"Mi trade ___ fi ___, an mi woulda do it again.",keep
+C036,Chat,Clean,"Granny two rule: never trust ___, an always keep ___ inna di house.",keep
+C037,Chat,Clean,"Sumfest night three, an everybody still a talk bout ___.",keep
+C038,Chat,Clean,JUTC bus late again. Wah cause it?,mine
+C040,Chat,After Dark,Raasclaat ___. Not even Bolt fast suh.,mine
+C041,Chat,Clean,Wah Beenie an Bounty finally agree pon?,keep
+C042,Chat,Clean,"Shelly-Ann change her hair colour again, dis time fi match ___.",keep
+C043,Chat,Clean,Sean Paul had to translate ___ fi di foreigners.,keep
+C044,Chat,Clean,___ fi get tings.,mine
+C045,Chat,Clean,Koffee should write a “Toast” fi ___.,keep
+C047,Chat,Clean,"Merlene Ottey still a run at 52, an mi still a wait pon ___.",keep
+C048,Chat,Clean,___. Not even Shaggy can deny dat.,mine
+C049,Chat,Clean,"Ding Dong just drop a new dance, ___ an it look like ___.",mine
+C050,Chat,Clean,"Grace Jones walk in, see ___ an ___, an walk right back out.",mine
+C051,Chat,Clean,Scornful dawg nyam dirty pudding: mi scornful cousin nyam ___.,mine
+C052,Chat,Clean,Wah sweet a mout hot a belly. Uncle find dat out after ___.,keep
+C053,Chat,Clean,Pastor service did a gwaan good till him start talk bout ___.,mine
+C054,Chat,Clean,"Party a gwaan sweet, den ___ walk in an everybody start pack up.",keep+prop
+C056,Chat,Clean,Dawg nuh howl if him have bone. Wah Uncle a bawl bout dis time?,mine
+C057,Chat,Clean,"Yuh really mek dem find out ___, yuh have sense?",mine
+C059,Chat,Clean,"Jacks Hill party: one glass a wine, soft jazz an ___.",keep
+C060,Chat,Clean,Please tell security you’re here to see ___.,keep
+C061,Chat,Clean,"Inna Norbrook, even di dawg dem have ___.",keep
+C062,Chat,Clean,Di money man finally pay fi someting wid him own money: ___.,keep
+C064,Chat,Clean,Dance inna Tivoli lock off before 2. Wah coulda stop it?,mine
+C065,Chat,Clean,"Miss Pearl inna di lane know everybody business, but she nuh know bout ___ yet.",keep
+C066,Chat,Clean,Uptown girl reach her first dance inna Waterhouse. Wah di first ting she notice?,keep
+C067,Chat,After Dark,Money man pull up inna him Prado ___ jump outta di back to raasclaat.,mine
+C068,Chat,Clean,Uptown cousin bring one ting to Sunday dinner inna Spanish Town. Wah dem bring?,mine
+C069,Chat,Clean,2026 an uptown pickney an ghetto pickney finally agree pon one ting: ___.,mine
+C070,Chat,Clean,Ghetto gyal get invite to di Red Hills house party. She bring ___.,keep
+C071,Chat,Clean,Ghetto gyal tek over di uptown boardroom wid ___.,keep
+C072,Chat,Clean,"Champs final, an di whole National Stadium a bawl fi ___.",keep
+C073,Chat,Clean,"Man at di stoplight a sell phone charger, cashew an ___.",keep
+C074,Chat,Clean,Mi just land a Norman Manley. Wah di first ting mi see?,keep
+C075,Chat,Clean,Wah mash up di family WhatsApp group?,keep
+C076,Chat,Clean,"Coronation Market pon a Saturday: one hand pon yuh bag, di odda hand pon ___.",keep
+C077,Chat,Clean,"Di directions: “turn by di shop weh used to deh deh,” then look fi ___.",keep
+C078,Chat,Clean,"Hellshire fry fish an festival, an fi dessert, ___.",keep
+C079,Chat,Clean,"Boxing Day at Sting: one clash, one crowd, an everybody waiting fi ___.",keep
+C080,Chat,Clean,Di bobsled team never see snow before Calgary. Mi never see ___ before today.,keep
+C081,Chat,Clean,Di barrel from foreign finally clear customs. Wah inside?,keep
+C082,Chat,Clean,"Duppy know a who fi frighten ___, mi piss up.",mine
+C083,Chat,Clean,Coaster conductor a hang off di door a bawl out ___.,keep
+C084,Chat,Clean,Election time again. Wah both party a promise dis year?,mine
+C085,Chat,Clean,Why di Selecta stop di music?,keep
+C087,Chat,Clean,"Kartel drop a new tune, an mi cousin still cyaan finish ___.",keep
+C088,Chat,Clean,Gaza or Gully?,mine
+C089,Chat,Clean,Worl’ Boss get him first Grammy nomination. First person him big up: ___.,keep
+C090,Chat,Clean,"Selecta seh a early vibes, but Uncle already deh pon di floor wid ___.",mine
+C091,Chat,Clean,Mi pree di whole party from di corner. Wah di realest ting mi see?,keep
+C092,Chat,Clean,"Bruk out time reach, an Grandpa bruk out wid ___.",keep
+C094,Chat,Spicy,Pastor wife ketch him behind di church hall wid ___ an ___.,mine
+C095,Chat,Spicy,Mi man seh him deh a gym. Mi find him wid ___.,keep
+C096,Chat,Spicy,Di whole lane know ___ bruk di bed last night.,keep
+C097,Chat,Spicy,"Uncle drink three cup a mannish water, an now him a look fi ___.",keep
+C098,Chat,Spicy,"Auntie secret fi keep a husband: good food, clean sheet an ___.",keep
+C099,Chat,Spicy,She seh “mi nuh easy.” Den mi search her phone an find ___.,mine
+C100,Chat,Spicy,Him send mi a picture a ___ an call it romance.,keep+prop
+C101,Chat,Spicy,Deacon phone connect to di church projector. Pon di screen: ___.,keep
+C102,Chat,Spicy,"Granny find mi stash a ___, tek it weh, an keep ___ fi herself.",mine
+C103,Chat,Spicy,Every baby inna di district favva who?,keep
+C104,Chat,Spicy,Mi ex seh wi end pon good terms. Wah dat mean?,keep
+C105,Chat,Spicy,"Dream Weekend inna Negril, an Mummy tink mi gone to ___.",keep
+C106,Chat,Spicy,___: di one ting even a gyalis draw di line at.,mine
+C107,Chat,Spicy,"Shaggy teach wi one ting: when dem ketch yuh wid ___, seh it wasn’t you.",keep
+C108,Chat,Spicy,Sting rule: bring a prop fi yuh rival. Bringing ___ fi mi wutless ex.,mine
+C109,Chat,Clean,Dancehall fans still a argue who a di GOAT. Mi family a argue bout ___.,keep
+C110,Chat,Spicy,Mi ex just text mi: “Remember ___?”,mine
+C111,Chat,Clean,Beverly Hills man reach a dance inna Jungle. Wah him protect first?,keep
+C112,Chat,Spicy,Mi cousin seh Gaza nuh run him life yet him miss Sunday dinner fi ___.,mine
+C113,Chat,Clean,Wah keep Granny up past midnight pon New Year’s Eve?,keep
+C114,Chat,Clean,"Pull up Selecta, play ___ again.",mine
+C115,Chat,After Dark,Bumboclaat! A who lef ___ inna di dutch pot?,keep
+C116,Chat,After Dark,Raasclaat! Police roadblock find ___ inna di trunk.,mine
+C117,Chat,After Dark,Bloodclaat! Mi send ___ inna di family WhatsApp group by mistake.,keep
+C118,Chat,After Dark,"Mi second wifey text mi 2 a.m.: “Come now, an bring ___.”",mine
+C119,Chat,After Dark,Mi tell yuh three times already: ___ a nuh foreplay.,keep
+C120,Chat,After Dark,___: di real reason Uncle a walk funny since Christmas.,keep
+C121,Chat,After Dark,Auntie bury three husband. Wah she seh bout her good-good?,mine
+C122,Chat,After Dark,"Ganja inna di cawna, white rum pon di table, an ___ inna di back room.",keep
+C123,Chat,After Dark,Mi did tink a love. Turns out it was just ___.,keep
+C124,Chat,After Dark,Di zinc fence between wi yaad thin enough fi hear ___.,keep
+C125,Chat,After Dark,"Bartender deh behind di bar wid ___, a talk bout “tip.”",mine
+C126,Chat,After Dark,Mi chop Scotch bonnet an never wash mi hand. Next ting mi touch: ___.,keep
+C127,Chat,Spicy,DNA result come back at Christmas dinner. Who a di fadda?,keep
+C128,Chat,After Dark,Him seh him have big buddy. Find out him have ___.,mine
+C129,Chat,After Dark,She dutty wine so hard ___ seh dem in love an ___ jealous.,mine
+C130,Chat,Spicy,Mi cousin baby fadda list now include ___.,keep
+C131,Chat,Spicy,Mi wife find mi second phone. She ask mi who a really “Mechanic”?,mine
+C132,Chat,After Dark,Daggering pon a moving taxi did nice till di driver see ___.,keep
+C133,Chat,After Dark,"Ladies love ___, but dem married to ___.",keep
+C134,Chat,After Dark,Last night: ___ an white rum. Dis morning: ___ an regret.,keep
+C135,Chat,After Dark,Pon di road: ___. Inna di bedroom: ___.,keep
+C136,Chat,After Dark,Even Usain Bolt cyaan outrun di bumboclaat smell a ___.,keep+prop
+C137,Chat,After Dark,Too much ___ mash up mi life.,mine
+C138,Chat,Spicy,"If Kartel ever done wid di bleaching, him new beauty secret: ___.",keep
+C139,Chat,After Dark,Di crew find out dem share one mukkaz. Wah di new group chat name?,keep
+C140,Chat,After Dark,Him send mi a picture a him hood. Mi reply wid ___.,mine
+C141,Chat,After Dark,Mi did expect fi feel it inna mi belly bottom. Wah mi get? ___.,mine
+C142,Chat,After Dark,Di wheelbarrow did nice till wi crash into ___.,keep
+C143,Chat,After Dark,"She call mi a sketel, so mi call har ___.",keep
+C144,Chat,After Dark,"Him seh him a nuh bowcat but dem ketch him ___, better him did just bow.",mine
+C145,Chat,After Dark,Mi come home an find pure fuckery: ___.,keep
+C146,Chat,After Dark,Auntie tell di old man: “Carry yuh shrivel up hood go find ___.”,keep
+C147,Chat,After Dark,"She seh her good-good sacred, so tonight di offering: ___.",mine
+C148,Chat,After Dark,Ketch di neighbour a jim screechie wid di next neighbour last night. Dem explanation: ___.,mine
+C149,Chat,After Dark,___: di biggest pussyhole inna di family.,mine
+C150,Chat,After Dark,Di man weh bawl loudest bout “nuh man an man ting” get ketch wid ___.,mine
+C151,Chat,After Dark,"Him seh him nuh business wid batty bwoy, but him search history full a ___.",keep+prop
+C152,Chat,After Dark,"Him spend di whole dance a check who a fish, an miss ___.",keep
+R001,Reply,Clean,Di oxtail bone weh Uncle a work pon four hour now,mine
+R002,Reply,Clean,Granny belt name “Correction” an it never miss,team+prop
+R003,Reply,Clean,Ice cream bucket full a curry chicken,team
+R004,Reply,Clean,"Mummy Tupperware, come back wid food",team
+R005,Reply,Spicy,Plastic pon di settee weh stick to yuh batty since 2009,team+prop
+R006,Reply,After Dark,Battyhole,mine
+R007,Reply,Clean,Di front room weh only open fi Pastor an funeral,team+prop
+R008,Reply,Clean,"Vicks fi fever, heartbreak an exam",team
+R009,Reply,Clean,Bush tea weh wake up duppy,team
+R010,Reply,Clean,A kiss-teeth long like sermon,team
+R011,Reply,Clean,“Yuh tink money grow pon tree?”,team
+R012,Reply,Clean,Granny weh hear back-chat tru di wall an beat wid hanger,mine
+R013,Reply,Clean,"Uncle one good container, gone a cookshop",team
+R014,Reply,Clean,Di last dumpling an six bad-eye,team
+R015,Reply,Clean,Butter pan full a everyting but butter,team
+R016,Reply,Clean,Sweetie tin full a needle an thread,team
+R017,Reply,Clean,Di remote still inna di plastic,team
+R018,Reply,Clean,Cousin weh bring nutten a Christmas but lef wid three container,team+prop
+R019,Reply,Clean,Auntie “jus a taste” di whole pot,team
+R020,Reply,Clean,Di extension cord everybody seh dem bring,team
+R021,Reply,Clean,"Granny curry goat, recipe inna her head",team
+R022,Reply,Clean,School shoes two size too big “fi grow inna”,team+prop
+R023,Reply,Clean,School uniform big enough fi last till fifth form,keep
+R024,Reply,Clean,Di good towel fi visitor weh never come,team
+R025,Reply,Clean,Church sista “praying” wid full name,team
+R026,Reply,Clean,"Pastor third offering fi di building fund, still nuh building",team+prop
+R027,Reply,Clean,Granny a out-sing di whole choir,team
+R028,Reply,Clean,Church hat weh need it own parking,team
+R029,Reply,Clean,Testimony weh everybody know di villain,team
+R030,Reply,Clean,"Di “last announcement,” half an hour later",team
+R031,Reply,Clean,Church fan a work like AC,team
+R032,Reply,Clean,Pastor inna brand new Prado a preach bout sacrifice,team+prop
+R033,Reply,Clean,"Ten-minute grace, fry fish a cool",team
+R034,Reply,Clean,Mummy one Bible verse fi everyting,team
+R035,Reply,Clean,"Collection plate gone missing, investigation still a gwaan",team
+R036,Reply,Clean,Excelsior an condense milk at midnight,team
+R037,Reply,Clean,Di Tastee or Juici war,team
+R038,Reply,Clean,Christmas ham dearer than di rent,team
+R039,Reply,Clean,Sorrel inna Pepsi bottle,team
+R040,Reply,Clean,Rum cake weh need ID,team
+R041,Reply,Clean,"Bully beef an rice, month end",team
+R042,Reply,Clean,Scotch bonnet so hot it a preach,team
+R043,Reply,Clean,Dutch pot older than yuh madda,team
+R044,Reply,Clean,Di last festival inna di bag,team
+R045,Reply,Clean,Sky juice inna likkle plastic bag,team
+R046,Reply,Clean,Stew peas wid too much spinners,team
+R047,Reply,Clean,Fry dumpling big like car tyre,team
+R048,Reply,Clean,"Bun an cheese, Easter one time",team
+R049,Reply,Clean,"Hardo bread, butter thick like mattress",team
+R050,Reply,Clean,Mannish water a di set-up,team
+R051,Reply,Clean,Drum pan chicken by di roadside,team
+R052,Reply,Clean,Patty so hot yuh accent drop,team
+R053,Reply,Clean,Two patty inna one coco bread,team
+R054,Reply,Clean,Chicken foot weh nobody a save,team
+R055,Reply,Clean,Saturday soup too big fi di stove,team
+R056,Reply,Clean,Di house quiet-quiet pon CXC day,team
+R057,Reply,Clean,Six distinction an still a get cuss,team
+R058,Reply,Clean,Di one CXC grade di whole church know,team
+R059,Reply,Clean,Bag juice an bun from tuck shop,team
+R060,Reply,Clean,Grater cake an paradise plum,team
+R061,Reply,Clean,Report card hide under di Bible,team
+R062,Reply,Clean,Teacher weh know yuh madda handwriting,team
+R063,Reply,Clean,Prefect wid notebook an too much power,team
+R064,Reply,Clean,"One graduation suit, three cousin",team
+R065,Reply,Clean,Cousin weh only call when JPS bill due,team+prop
+R067,Reply,After Dark,Bombopussyraasclaat,mine
+R069,Reply,Clean,JPS bill bigger than yuh likkle pay check,team+prop
+R070,Reply,After Dark,Good pussy gyal,mine
+R071,Reply,Clean,Cousin a charge fi fill out form an send email,mine
+R072,Reply,Clean,Uptown bwoy wid brand new 3 series asking fi gas money,mine
+R073,Reply,Clean,PriceSmart receipt weh mek yuh siddung an tink bout life,mine
+R075,Reply,Clean,Remittance screenshot fi seh mi love yuh,keep
+R076,Reply,Clean,Embassy line from four a clock,keep
+R077,Reply,Clean,Church clothes fi di visa interview,keep
+R078,Reply,Clean,Visa interview practise more than wedding vow,keep
+R079,Reply,Clean,Bank statement “fi show ties to Jamaica”,keep
+R080,Reply,Clean,Fluffy gyal weh can cook,mine
+R081,Reply,Clean,Auntie twanging after two week a foreign,mine
+R082,Reply,Clean,Asking fi oat milk inna Half Way Tree,team
+R083,Reply,Clean,"Barrel: forty lotion, one tracksuit",team
+R084,Reply,Clean,Suitcase scale weh show who love yuh,team
+R085,Reply,Clean,"“Welcome home” hug, then di shopping list",team
+R086,Reply,Clean,Airport pickup wid a “likkle stop” inna Spanish Town fi three hour,team+prop
+R087,Reply,Clean,Winter coat a Norman Manley inna July,team
+R088,Reply,Clean,Coconut water leak out inna suitcase,team
+R089,Reply,Clean,Packing list from everybody but yuh,team
+R090,Reply,Clean,Coaster a overtake pon Mount Rosser corner,team+prop
+R091,Reply,Clean,Route taxi name “Mama Blessing”,team
+R092,Reply,Clean,"Washington Boulevard traffic, five a clock",team
+R093,Reply,Clean,Highway toll dearer than di gas,team
+R094,Reply,Clean,Car fix wid wire hanger an prayer,team
+R095,Reply,Clean,Mechanic “tomorrow” fi six month,team
+R096,Reply,Clean,Taxi horn weh mean everyting,team
+R097,Reply,Clean,Conductor a seh “one more can fit”,team
+R098,Reply,Clean,Stoplight man a sell yuh di same wiper blade yuh buy last week,team+prop
+R099,Reply,Clean,Rolling calf pon di road home,team
+R100,Reply,Clean,Duppy weh work harder than yuh,team
+R101,Reply,Clean,Shebada,mine
+R103,Reply,Clean,Yaad dog weh run inside when tief come,team+prop
+R104,Reply,Clean,Dance start two a clock “sharp”,team
+R105,Reply,Clean,Sound system out-shout di church,team
+R106,Reply,After Dark,Selecta pull up di tune ten pussyraasclaat time,mine
+R107,Reply,Clean,Mummy a rock to lovers rock,team
+R108,Reply,Clean,Nine Night food betta than di wedding,team
+R109,Reply,Clean,Domino slam wake up di district,team
+R110,Reply,Clean,"Six-love, no mercy",team
+R111,Reply,Clean,Ludo game weh end friendship,team
+R112,Reply,Clean,Neighbour rooster a crow three a clock,team
+R113,Reply,Clean,Mango tree di whole lane a claim,team
+R114,Reply,Clean,Tief mango an a vex dog,team
+R115,Reply,Clean,Yaad dog name Brownie weh only bite family,team+prop
+R116,Reply,Clean,Goat a gwaan like landlord,team
+R117,Reply,Clean,Neighbour speaker inna yuh living room,team
+R118,Reply,Clean,Auntie weh know smaddy everywhere,team
+R119,Reply,Clean,Jonkanoo a frighten every pickney,team
+R120,Reply,Clean,"Champs: 30,000 pickney a bawl",team
+R121,Reply,Clean,Calabar versus KC argument a di wedding,team
+R122,Reply,Clean,Anchor leg inna borrow spikes,team
+R123,Reply,Clean,Grandpa a cuss di umpire tru radio,team
+R124,Reply,Clean,Reggae Boyz “dis time fi sure man”,mine
+R125,Reply,Clean,Neighbour a coach di 100m tru TV,team
+R126,Reply,Clean,Living-room committee a overrule di Olympic judge dem,team
+R127,Reply,Clean,Two-minute voice note: “quick question”,team
+R128,Reply,Clean,"Voice note: breathing, then yuh full name",team
+R129,Reply,Clean,Auntie a forward “Breaking News” from 2014,team
+R130,Reply,Clean,"Auntie “Good morning” picture wid roses an Psalms, 5 a.m.",team+prop
+R131,Reply,Clean,"“Mi soon come,” meaning three to five business days",team
+R132,Reply,Clean,“Likkle more” as a final goodbye,team
+R133,Reply,Clean,Digicel credit done an one bar a signal,team+prop
+R134,Reply,Clean,Bruk phone hold up wid rubber band,team
+R135,Reply,Clean,JPS tek di light inna di match,team
+R136,Reply,Clean,"Wata lock off, yuh full a soap",team
+R137,Reply,Clean,Green an orange pon di same light pole,team
+R138,Reply,Clean,Two spoon a rice an a lecture,team
+R139,Reply,Clean,Granny proverb weh end di argument,team
+R140,Reply,Clean,Auntie handbag a save three chair a di Nine Night,team+prop
+R141,Reply,Clean,Rain weh wait till clothes pon line,team
+R142,Reply,Clean,Badmind neighbour a count yuh grocery,team
+R143,Reply,Clean,"“Outside mi deh,” while him still inna di shower",team
+R144,Reply,Clean,"Nine a clock hair appointment, start at one",team
+R145,Reply,Clean,Bible pon di dashboard as insurance,team
+R146,Reply,Clean,Free chicken giveaway turn riot,team
+R147,Reply,Clean,Foreigner online gi wi jerk two outa ten,team
+R148,Reply,Clean,Everyting yuh own inna one scandal bag,team
+R149,Reply,Clean,"Two uncle a clash over who a di greatest, one failed marriage each",mine
+R150,Reply,Clean,"Two bestie, same all-white outfit",team
+R151,Reply,Clean,Boston jerk pork wrap inna foil,team
+R152,Reply,Clean,Devon House ice cream line,team
+R154,Reply,Clean,Coronation Market pon a Saturday,keep
+R155,Reply,Clean,Leaving Portmore 4 a.m. fi beat di toll traffic,team+prop
+R156,Reply,Clean,Mandela Highway when rain fall an every car turn boat,team+prop
+R157,Reply,Clean,"Road March, Breakfast party, an nuh voice left",mine
+R159,Reply,Clean,Clarks wid di tag still deh pon it,team
+R160,Reply,Clean,Red Stripe an a box food,team
+R161,Reply,Clean,White rum as mouthwash,mine
+R162,Reply,Clean,Emancipendence flag pon every car,team
+R163,Reply,After Dark,Bolt pose after sex,mine
+R164,Reply,Clean,A clash weh end inna hug,team
+R165,Reply,Clean,Gyalis wid three phone an one charger,team+prop
+R166,Reply,Clean,A “yuh happen” outfit,team
+R167,Reply,Clean,“Dat sof”,team
+R168,Reply,Clean,Mandem a pree yuh plate,team
+R169,Reply,Clean,Boasy pickney wid new iPhone an no credit,team+prop
+R170,Reply,Clean,"“Nawmal, a lie?”",team
+R171,Reply,Clean,A big bly from di police,team
+R172,Reply,Clean,Cousin Peter big plan fi sell air freshener a di stoplight,team+prop
+R173,Reply,Clean,Grandpa run fi di bus like Bolt an pull him hamstring,team+prop
+R174,Reply,Clean,Beenie an Bounty pon di same stage,team
+R175,Reply,Clean,Shelly-Ann new hair colour,keep
+R176,Reply,Clean,Sean Paul a translate fi foreigners,keep
+R177,Reply,Clean,Bob Marley poster inna every tourist shop,team
+R178,Reply,Clean,Ity an Fancy Cat judging yuh audition,team
+R180,Reply,Clean,Barrel weh reach before di person who send it,keep
+R182,Reply,Clean,"Granny good plate dem fi company, an yuh nuh company",team
+R183,Reply,Clean,Doing di Bolt pose after yuh reach di bus first,team
+R184,Reply,Clean,Usain Bolt challenge yuh to a race inna slippers,team
+R185,Reply,Clean,Pocket Rocket speed when Mummy seh dinner ready,team
+R186,Reply,Clean,Elephant Man a teach Granny new dance,team
+R187,Reply,Clean,"A prescription from Beenie Man, di Doctor",team
+R188,Reply,Clean,Bounty Killer reviewing yuh mixtape,team
+R189,Reply,Clean,Shenseea singing at yuh graduation,team
+R190,Reply,Clean,Chronixx playing at di church harvest,team
+R191,Reply,Clean,Leon Bailey dribbling round Auntie inna di kitchen,team
+R192,Reply,Clean,Practising yuh Miss World wave like Toni-Ann,team
+R193,Reply,Clean,Talking bout France ’98 like it happen last week,team
+R195,Reply,Clean,Rockstone a river bottom nuh feel sun hot,mine
+R196,Reply,Clean,Granny a seh “big blanket mek man sleep late” at 6 a.m. Sunday,keep
+R197,Reply,Clean,Pastor a preach “patient man ride donkey” fi di third offering,keep
+R199,Reply,Clean,A nuh one day monkey want wife,mine
+R200,Reply,Clean,Uptown girl weh seh “mi cyaan talk patois” inna perfect patois,team
+R201,Reply,Clean,"Uptown money man wid a Range, still a borrow toll money",keep
+R202,Reply,Clean,Uptown girl weh never tek bus but know every brunch spot,keep
+R203,Reply,Clean,Uptown auntie weh call jerk chicken “grilled”,team
+R204,Reply,Clean,Money man weh tip wid him business card,team
+R205,Reply,Clean,Uptown wedding wid champagne tower an no rice an peas,team
+R206,Reply,Clean,Ghetto gyal wid nails done an rent pay early,keep
+R207,Reply,Clean,Ghetto gyal wid Brazilian hair an a Sagicor account,team
+R208,Reply,Clean,Ghetto money man weh clean an bazzle down every day him wake up,mine
+R209,Reply,Clean,Yaad man weh fix anyting wid one piece a wire,team
+R210,Reply,Clean,Ghetto gyal bring her own speaker to di bus stop,team
+R211,Reply,Clean,Lane auntie weh know yuh business before yuh know it,team
+R212,Reply,Clean,Ghetto youth wid fresh trim every three days,team
+R213,Reply,Clean,Country cousin weh go foreign fi two weeks an suddenly cyaan manage di pepper,mine
+R214,Reply,Clean,Pickney weh answer back inna Granny house,team
+R215,Reply,Clean,Auntie a reheat di same pot fi di fourth day an call it “fresh”,team+prop
+R216,Reply,Clean,Neighbour weh borrow yuh ladder since 2016,team
+R217,Reply,Clean,Di “family friend” everybody call Uncle,team
+R218,Reply,Clean,Fruit a soak inna rum from August fi Christmas,team
+R219,Reply,Clean,Di gate weh need a special lift fi open,team
+R220,Reply,Clean,Pastor weh preach till di rice bun,team
+R221,Reply,Clean,Di one fan di whole house a fight fi,team
+R222,Reply,Clean,Uncle asleep wid di remote inna him hand,keep
+R223,Reply,Clean,Cousin weh show up only when di curry goat ready,team
+R224,Reply,Clean,Spanish Town taxi man a play gospel an a drive like devil,team
+R225,Reply,Clean,Every auntie a claim she raise yuh,team
+R226,Reply,Clean,Church bus weh need push-start every Sunday,team
+R227,Reply,Clean,JUTC driver stop fi buy breakfast pon Constant Spring Road,team
+R228,Reply,Clean,Mummy asking fi di remote weh deh in front a her,mine
+R229,Reply,Clean,Di Gaza spokesperson inna di family WhatsApp group,keep
+R230,Reply,Clean,A Gaza flag pon di Christmas tree,team
+R231,Reply,Clean,Singing Kartel inna church harmony,team
+R232,Reply,Clean,Pree-ing di neighbour yard tru di curtain,team+prop
+R233,Reply,Clean,Running out di house wid one slipper,keep
+R234,Reply,Clean,Cousin weh shell dung di buffet,keep
+R235,Reply,Clean,Fluffy small up yuhself,team
+R236,Reply,Spicy,Matey save inna phone as “Plumber”,team
+R237,Reply,Spicy,Hand a wander at church harvest,team
+R238,Reply,Spicy,"Deacon “yuh up?” text, 3 a.m.",team
+R239,Reply,Spicy,“Business” trip a Kingston,team
+R240,Reply,Spicy,Bun so big it need it own oven,team
+R241,Reply,Spicy,"Man wid three phone, no work",team
+R242,Reply,Spicy,“Wifey” text to di wrong ooman,team
+R243,Reply,Spicy,Love bite shape like St. Elizabeth,team
+R244,Reply,Spicy,Hiding di mark wid Granny face powder,team
+R245,Reply,Spicy,Baby weh favva di neighbour,keep
+R247,Reply,Spicy,"Two baby madda, one christening",team
+R248,Reply,Spicy,Uncle drink roots tonic an now Auntie cyaan sleep,team+prop
+R249,Reply,Spicy,Fish tea fi “strength”,team
+R250,Reply,Spicy,A slow wine weh need licence,keep
+R251,Reply,Spicy,Wining pon smaddy else matey,team
+R252,Reply,Spicy,Eulogy weh seh weh him a go,team
+R253,Reply,Spicy,"Pastor matey, front pew, big hat",team
+R254,Reply,Spicy,A fart loud enough fi stop di domino game,keep
+R255,Reply,Spicy,Bad belly pon coaster weh nah stop,team
+R256,Reply,Spicy,Yesterday obituary print pon yuh batty,team
+R257,Reply,Spicy,Fass neighbour weh know who lef yuh yaad,keep
+R258,Reply,Spicy,Granny big drawers pon line fi di whole lane see,team+prop
+R259,Reply,Spicy,“Headache” every night till payday,team
+R260,Reply,Spicy,Auntie a brag bout her good-good at Sunday dinner,team+prop
+R261,Reply,Spicy,Matey weh bruk up di wedding night,keep
+R262,Reply,Spicy,Friday “one drink” turn inna box an backaz,mine
+R263,Reply,Spicy,White rum seven a clock “fi medicine”,team
+R264,Reply,Spicy,Still drunk from Nine Night at di burial,team
+R265,Reply,Spicy,"Weed smell inna di church car park, an it a come from Deacon car",team+prop
+R266,Reply,Spicy,Granny weh ketch yuh wid spliff an cuss yuh in front a family but ask fi a draw behind dem back,mine
+R267,Reply,Spicy,Ganja brownie a di family reunion,team
+R268,Reply,Spicy,Batty rider a di funeral,team
+R269,Reply,Clean,Reggae Boyz a party after dem lose,team+prop
+R270,Reply,Clean,Bank charge weh clean out yuh account fi a taxi yuh never tek,mine
+R271,Reply,Spicy,Peeping tru di louvre,team
+R273,Reply,Spicy,Batty stuck inna plastic chair,team
+R274,Reply,Spicy,Bloodclaat mosquito at di worst time,team
+R275,Reply,Spicy,Yuh man “cousin” weh call him baby,team
+R276,Reply,Spicy,"Sorry voice note, next gyal a coach",team
+R277,Reply,Spicy,Bashy outfit fi Nine Night,team
+R278,Reply,Clean,Beenie Man explaining doubles to a Trini,team
+R279,Reply,Clean,Ninja Man energy fi collect yuh partner money,team
+R280,Reply,Spicy,Bounty Killer rating yuh bedroom playlist,team
+R281,Reply,Spicy,Money man wid one Benz an three baby madda,team
+R283,Reply,Spicy,Smaddy husband a “choir practice” every night,team
+R284,Reply,Spicy,Uncle a wine pon di DJ at di christening,team
+R285,Reply,Spicy,Pastor a check out di new church sista,team
+R286,Reply,Spicy,Two ex at di same Nine Night,team
+R287,Reply,Spicy,Dance outfit weh need two people fi zip,team
+R288,Reply,Clean,Bruk pocket man a buy round fi di whole bar,team
+R289,Reply,Spicy,Auntie a flirt wid di mechanic fi a discount,team
+R290,Reply,Spicy,Radio dedication fi di wrong gyal,team
+R291,Reply,Spicy,Man weh seh “mi nuh jealous” an check yuh phone,team
+R292,Reply,Spicy,Granny a tell yuh how she ketch Grandpa,team
+R293,Reply,Spicy,Jeans so tight yuh cyaan siddung a di wedding,team
+R294,Reply,Clean,Wash belly pickney weh everybody spoil,team
+R295,Reply,Spicy,"Gyal weh wine pon yuh, then ask fi taxi fare",team
+R296,Reply,Spicy,Auntie know every word a Ramping Shop an pretend she nuh know it,keep+prop
+R297,Reply,Spicy,A shine eye gal wid a spreadsheet,team
+R298,Reply,Spicy,Full-time gyal clown,team
+R299,Reply,Spicy,A blank buss off inna di church,keep
+R300,Reply,Spicy,A dubplate wid yuh ex name pon it,team
+R301,Reply,Spicy,Bumpa weh need it own seat pon di bus,team
+R302,Reply,Spicy,A fassy wid a ring light,team
+R303,Reply,Clean,Gym bag weh renk from di bottom,keep
+R304,Reply,After Dark,Bumboclaat weh clear out di church,team
+R305,Reply,After Dark,“Yuh madda!” inna di middle a funeral,team
+R306,Reply,After Dark,A cuss-out so bad Pastor tek notes,keep
+R308,Reply,After Dark,Losing di house over sweet pumpum,keep
+R309,Reply,After Dark,"Big buddy energy, small buddy results",team
+R310,Reply,After Dark,Buddy weh only work after mannish water,team
+R311,Reply,After Dark,Daggering till di bed bruk tru di floor,team
+R314,Reply,After Dark,Loving pon Mummy plastic mattress,team
+R315,Reply,After Dark,"Pon di speaker box, no drawers",team
+R316,Reply,After Dark,Pants so tight Holy Ghost cyaan get in,team
+R317,Reply,After Dark,Spliff roll inna hymn book page,team
+R318,Reply,After Dark,Ganja behind church wid di deacon,team
+R319,Reply,After Dark,Vomit off di Mobay party boat,team
+R320,Reply,After Dark,"Waking up inna Portmore, nuh know how",keep
+R321,Reply,After Dark,Uncle “Bible” weh a really magazine,team
+R322,Reply,After Dark,"Rice an peas, chicken an a quickie",team
+R323,Reply,After Dark,Quickie inna di car a di Nine Night,team
+R324,Reply,After Dark,Yuh nudes pon Granny church iPad,team
+R325,Reply,After Dark,Bedroom playlist: all lovers rock,team
+R326,Reply,Spicy,Dutty wine weh fix Desmond eye,mine
+R327,Reply,After Dark,Wining pon di wrong ooman husband,team
+R328,Reply,Spicy,Somebody weh gi bun an get bun same week,keep
+R329,Reply,After Dark,Ketching yuh matey wid yuh nex matey,keep
+R330,Reply,Spicy,Big man call police seh smaddy tief him weed,team+prop
+R331,Reply,After Dark,Sound system tattoo from white rum,team
+R332,Reply,After Dark,Yuh ex name tattoo somewhere private,team
+R333,Reply,Spicy,Church fart so quiet it echo,team
+R334,Reply,After Dark,Piss up yuhself pon di way from Uptown Mondays,mine
+R335,Reply,After Dark,White rum pon di “rash”,keep
+R336,Reply,After Dark,Di “rash” Mummy cyaan know bout,team
+R337,Reply,Spicy,Clinic nurse weh know all yuh business,team
+R338,Reply,After Dark,Uncle weh tek all ninety free condom,keep
+R339,Reply,After Dark,Buy condom from Auntie bestie shop,team
+R340,Reply,After Dark,Yuh gyal “fren” while yuh a work,team
+R341,Reply,After Dark,Pastor wid three gyal inna one choir,team
+R342,Reply,After Dark,A hand job inna route taxi,team
+R343,Reply,After Dark,"Granny first bumboclaat, age 84",team
+R344,Reply,After Dark,Wine so dutty di Selecta stop di music,team
+R345,Reply,Spicy,Bun spliff an nyam di whole Christmas ham,mine
+R346,Reply,After Dark,Smaddy granny a wine pon bar counter,team
+R347,Reply,Spicy,Link call inna Bible study,team
+R348,Reply,After Dark,Piss behind di speaker box,mine
+R349,Reply,Spicy,Dancehall queen contest a di Nine Night,team
+R350,Reply,After Dark,Blue pill inna barrel from foreign,team
+R351,Reply,After Dark,Grandpa mix up blue pill an pressure tablet,team
+R352,Reply,After Dark,Threesome turn domino tournament,team
+R353,Reply,After Dark,"Forty second a loving, two hour a brag",team
+R354,Reply,After Dark,Faking it fi cricket come back on,team
+R355,Reply,After Dark,"Stranger lap inna full taxi, too long",team
+R356,Reply,Spicy,Uncle Negril holiday matey at Christmas,team
+R357,Reply,After Dark,Skinning out pon Negril beach an tourist a tek picture,team+prop
+R358,Reply,Spicy,Outside child wid yuh exact face,team
+R359,Reply,Spicy,Matey cook betta than wifey,keep
+R360,Reply,After Dark,A raasclaat Shaggy excuse when she find di receipt,team
+R361,Reply,Spicy,Lady Saw tune pon di church PA system,team
+R362,Reply,Spicy,A Ding Dong dance yuh cyaan do sober,team
+R363,Reply,After Dark,Sand inna places weh sand nuh fi reach,team
+R364,Reply,After Dark,Loving so loud di dog start bark,team
+R365,Reply,After Dark,Condom bruk an a prayer,team
+R367,Reply,After Dark,Morning-after pill an a patty,team
+R368,Reply,After Dark,Yuh one-night stand a read di vows,team
+R369,Reply,Spicy,Granny new man half her age,team
+R370,Reply,Spicy,Drawers lef inna smaddy else car,keep
+R371,Reply,After Dark,Bumboclaat hangover a church,team
+R372,Reply,After Dark,Quickie behind di sound box,mine
+R373,Reply,After Dark,"Three baby madda, one WhatsApp group",team
+R374,Reply,After Dark,Grandpa a brag bout him body count,team
+R375,Reply,After Dark,"Big buddy, no work, no plan",keep
+R376,Reply,After Dark,Juggling three girlfriend pon one riddim,team
+R377,Reply,After Dark,Pure slackness inna di family group chat,team
+R378,Reply,After Dark,A mukkaz wid a loyalty card,team
+R379,Reply,After Dark,Finding out yuh whole crew share one mukkaz,keep
+R381,Reply,After Dark,Shrivel up hood wid big man confidence,keep
+R382,Reply,After Dark,Hood weh need a pep talk,team
+R383,Reply,After Dark,Punaani so sweet him sell di car,team
+R384,Reply,After Dark,Sketel wid a church hat,team
+R385,Reply,After Dark,Sister Pauleen mouth,mine
+R386,Reply,After Dark,Hot wuk inna di Nine Night tent,team
+R387,Reply,After Dark,Bowcat a deny it wid him whole chest,keep
+R388,Reply,After Dark,“Yuh waan sex?” text to di family group chat,team
+R389,Reply,After Dark,Pussyhole behaviour at di christening,keep
+R391,Reply,After Dark,A slam weh start cook yuh Sunday dinner,team
+R392,Reply,After Dark,6:30 a.m. an praying di zinc fence hold di whine,mine
+R394,Reply,After Dark,A man so fraid fi look batty bwoy him nuh wash him own batty,team
+R395,Reply,After Dark,Calling every man inna pink shirt “fish”,team
+R396,Reply,After Dark,Checking if hugging yuh own fadda make yuh a batty man,team
+R397,Reply,After Dark,Not eating banana inna public in case smaddy call yuh fish,mine
+N001,Reply,Clean,A bag juice weh refuse fi buss,new
+N002,Reply,Clean,One pencil sharpen down to a grain a rice,new
+N003,Reply,Clean,A ruler wid all di number rub off,new
+N004,Reply,Clean,Di likkle piece a soap everybody beating into di new bar,new
+N005,Reply,Clean,A teaspoon bend up from scooping freezer-hard ice cream,new
+N006,Reply,Clean,One fork wid a missing tooth,new
+N007,Reply,Clean,A school badge iron on upside down,new
+N008,Reply,Clean,Bus fare tuck inna di sole a one shoe,new
+N009,Reply,Clean,One ripe pear pack inna three supermarket bag,new
+N010,Reply,Clean,A piece a June plum big enough fi mash up di grater,new
+N011,Reply,Clean,One splash a curry pon di graduation shoes,new
+N012,Reply,Clean,Di heel a di hard dough bread everybody dodge,new
+N013,Reply,Clean,A soup bone wid one last bit a meat,new
+N014,Reply,Clean,A bag a ice leaking all di way through town,new
+N015,Reply,Clean,One guinep seed stuck inna di car door,new
+N016,Reply,Clean,A brown paper bag weh turn see-through outside Juici,new
+N017,Reply,Clean,A cheese patty wid all di cheese at one end,new
+N018,Reply,Clean,Di one box juice nobody agree what flavour it is,new
+N019,Reply,Clean,A plastic cup wid yuh name write pon it twice,new
+N020,Reply,Clean,A tea bag strong enough fi stretch to breakfast tomorrow,new
+N021,Reply,Clean,A piece a coco bread use as emergency doorstop,new
+N022,Reply,Clean,A cold ginger beer that make yuh eyes water,new
+N023,Reply,Clean,Di piece a jelly coconut too slippery fi hold,new
+N024,Reply,Clean,A taxi door weh only open from outside,new
+N025,Reply,Clean,Di one chicken weh refuse fi walk outta di taximan way,new
+N026,Reply,Clean,A hand-painted sign saying NO CREDIT from before colour TV,new
+N027,Reply,Clean,A car horn weh sound like it clearing it throat,new
+N028,Reply,Clean,Di umbrella yuh can only open if somebody help yuh,new
+N029,Reply,Clean,A raincoat made outta di dry-cleaning bag,new
+N030,Reply,Clean,A bike bell loud enough fi wake di whole lane,new
+N031,Reply,Clean,A bucket catch rainwater right inna di good seat,new
+N032,Reply,Clean,A black scandal bag guarding one good shoe,new
+N033,Reply,Clean,Di shop fan weh only cool di cashier left elbow,new
+N034,Reply,Clean,A tire swing big enough fi trap one grown man,new
+N035,Reply,Clean,An old calendar showing yuh birthday from nine year ago,new
+N036,Reply,Clean,A family picture wid one thumb in every corner,new
+N037,Reply,Clean,A likkle crowd round di prepaid light meter,new
+N038,Reply,Clean,A suit button flying off inna di middle a di prayer,new
+N039,Reply,Clean,Two different shoelace from two different decade,new
+N040,Reply,Clean,Somebody inna di JPS line wid last month receipt,new
+N041,Reply,Clean,A receipt long enough fi wrap di birthday present,new
+N042,Reply,Clean,A baby shoe tie to di rearview mirror,new
+N043,Reply,Clean,Di tiniest teaspoon stirring one barrel a sorrel,new
+N044,Reply,Clean,A paint tin full a dominoes missing di double-six,new
+N045,Reply,Clean,Di neighbour's mango falling exactly pon yuh good tile,new
+N046,Reply,Clean,A goat using di speed bump as pillow,new
+N047,Reply,Clean,One clock always fifteen minutes fast an still wrong,new
+N048,Reply,Clean,A doorbell weh only work when nobody deh home,new
+N049,Reply,Clean,A supermarket trolley wid one wheel arguing back,new
+N050,Reply,Clean,A plastic chair practising fi Sound Clash,new
+N051,Reply,Clean,Di bow pon a gift bigger than di gift,new
+N052,Reply,Clean,A wet Harbour View jersey drying pon di satellite dish,new
+N053,Reply,Clean,A catering pan weh leave di wake heavier than it come,new
+N054,Reply,Clean,Di last ginger biscuit hidden inna di sewing tin,new
+N055,Reply,Clean,A yard lizard standing guard over a single grain a rice,new
+N056,Reply,Clean,A watermelon balanced between two bags a cement,new
+N057,Reply,Clean,A phone charger plug in somewhere yuh haffi kneel,new
+N058,Reply,Clean,Two Christmas lights still blinking inna March,new
+N059,Reply,Spicy,A LASCO bag full a somebody’s evidence,new
+N060,Reply,Spicy,A witness who only saw di good part,new
+N061,Reply,Spicy,Di apology somebody rehearse inna di mirror,new
+N062,Reply,Spicy,A bedroom slipper identified in di background,new
+N063,Reply,Spicy,A church fan working overtime during di testimony,new
+N064,Reply,Spicy,One unsigned Valentine wid very familiar handwriting,new
+N065,Reply,Spicy,A false eyelash plastered to di back a di taxi seat,new
+N066,Reply,Spicy,A voice note wid di first half mysteriously missing,new
+N067,Reply,Spicy,An invoice from di cousin weh offer yuh a lift,new
+N068,Reply,Spicy,A wedding speech wid everybody name but di groom,new
+N069,Reply,Spicy,A shirt seh SINGLE wid di wedding ring still on,new
+N070,Reply,Spicy,Somebody zooming in pon di reflection inna di spoon,new
+N071,Reply,Spicy,Di only person inna di dance counting steps out loud,new
+N072,Reply,Spicy,A fake gold tooth inna di birthday cake,new
+N073,Reply,Spicy,One apology balloon losing air before it reach di gate,new
+N074,Reply,Spicy,Di haircut yuh can only show from one side,new
+N075,Reply,Spicy,A screenshot printed out at di pharmacy,new
+N076,Reply,Spicy,A dinner bill reach di table before di date,new
+N077,Reply,Spicy,Di look weh make yuh put yuh phone pon airplane mode,new
+N078,Reply,Spicy,A plus-one weh bring two more plus-ones,new
+N079,Reply,After Dark,Somebody setting a safe word an forgetting it first,new
+N080,Reply,After Dark,A condom inna di first-aid kit wid di plasters,new
+N081,Reply,After Dark,A bedside drawer wid di child lock on upside down,new
+N082,Reply,After Dark,A vibrating ting rolling under di bed inna di silence,new
+N083,Reply,Clean,A bank pen chained up like it owe money,new
+D001,Chat,Clean,Landlord seh him fix di leak. Mi come home an see ___.,dot
+D002,Reply,Clean,One street interview turn family meeting,dot
