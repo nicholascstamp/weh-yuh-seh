@@ -1357,9 +1357,12 @@ function setScene(){
     b.classList.toggle("inround",inr)}catch(e){}
 }
 // slow screens: watch about 90 frames once after load; if more than 25 take over 30 ms, switch the scene to lite
-(function(){try{if(typeof requestAnimationFrame!=="function"||!document.body||!document.body.classList)return;let n=0,p=0,slow=0;
-  const f=t=>{if(p&&t-p>30)slow++;p=t;if(++n<90)requestAnimationFrame(f);else if(slow>25)document.body.classList.add("lite")};
-  setTimeout(()=>requestAnimationFrame(f),1200)}catch(e){}})();
+(function(){try{if(typeof requestAnimationFrame!=="function"||!document.body||!document.body.classList)return;
+  if((window.innerWidth||0)>=600)return;
+  const SLOW=34,N=150;
+  const win=done=>{let d=[],p=0;const f=t=>{if(document.hidden){d=[];p=0;setTimeout(()=>requestAnimationFrame(f),2000);return}
+    if(p)d.push(t-p);p=t;if(d.length<N)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);done(d[N>>1])}};requestAnimationFrame(f)};
+  setTimeout(()=>win(m1=>{if(m1<SLOW)return;setTimeout(()=>win(m2=>{if(m2>=SLOW)document.body.classList.add("lite")}),3000)}),6000)}catch(e){}})();
 const muted=()=>!!store.get('wys-mute',false);
 // lobby music on/off, right in the lobby's top bar
 function clearLaughs(){try{document.querySelectorAll(".lw").forEach(e=>e.remove())}catch(e){}}
