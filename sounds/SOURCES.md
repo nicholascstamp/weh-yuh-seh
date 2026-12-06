@@ -1,11 +1,10 @@
 # Weh Yuh Seh? — game sound sources
 
-**Exception: laugh-fit.mp3 and laugh-extended.mp3 are not CC0.** They are Nick Stamp's own
-laugh recordings: © 2026 Nicholas Stamp, all rights reserved. They may not be copied or reused
-outside Weh Yuh Seh? without his permission.
+## Freesound files (CC0)
 
-Every other file below is a Freesound preview MP3, downloaded 2026-12-05. License for each of
-those files was verified on its Freesound page at download time: **Creative Commons 0**
+The seven files in the table below are Freesound preview MP3s, downloaded
+2026-12-05. License for every one of them was verified on its Freesound page
+at download time: **Creative Commons 0**
 ("You can copy, modify, distribute and perform the sound, even for commercial
 purposes, all without the need of asking permission to the author.").
 
@@ -28,7 +27,14 @@ Notes:
   confirmed in the page HTML, which links to
   creativecommons.org/publicdomain/zero/1.0/ (CC0).
 
-| File | What it is | Owner | License |
-|---|---|---|---|
-| laugh-fit.mp3 | Nick's laugh, short cut (about 2 s) | Nicholas Stamp | © 2026, all rights reserved (not CC0) |
-| laugh-extended.mp3 | Nick's laugh, long cut (about 3.8 s) | Nicholas Stamp | © 2026, all rights reserved (not CC0) |
+## Owner's own recordings (NOT CC0)
+
+| File | Source | License |
+|---|---|---|
+| laugh-fit.mp3 | Cut from the game owner's own recording (Spring_Oaks_Blvd.m4a) | © Nicholas Stamp, all rights reserved |
+| laugh-extended.mp3 | Cut from the game owner's own recording (Spring_Oaks_Blvd.m4a) | © Nicholas Stamp, all rights reserved |
+
+These two files are NOT Creative Commons and are NOT licensed for reuse by
+anyone else. They sit in this folder only so the game itself can play them.
+(The commit that first added this folder described the whole push as CC0;
+that label applies only to the seven Freesound files in the table above.)
