@@ -634,7 +634,7 @@ function laughShow(){
     const o=document.createElement("div");o.className="lw";o.setAttribute("aria-hidden","true");document.body.appendChild(o);let st=0,built=false;
     const taps=[12,20,32,60]; // the taps escalate as the words build
     const step=()=>{o.className="lw s"+st;o.innerHTML=st===3?'<b class="lw3">MI<br>DEAD!</b>':`<b class="lw${st}">${LAUGH[st]}</b>`;tapBuzz(taps[st]);
-      if(st===0)built=!!(fx()&&play("voice-laughbuild",{gain:1,dur:Math.min(LAUGH_MS*.75/1000+.1,sndLen("voice-laughbuild"))}));
+      if(st===0)built=!!(fx()&&play("voice-laugh",{gain:1}));
       if(st<3){if(!built)sfxLaugh(st)}else{sfxMiDead();shake()}};
     step();const t=setInterval(()=>{if(st<3){st++;step()}else clearInterval(t)},LAUGH_MS/4);
     return ()=>{clearInterval(t);o.classList.add("bye");setTimeout(()=>o.remove(),450)};
@@ -733,6 +733,7 @@ function render(){
   const scr=M?mKey():S?S.screen+(S.R?S.round:""):"setup";
   const hs=app.querySelector(".hand")?.scrollLeft||0;
   const fresh=scr!==lastScr;
+  try{if(fresh&&FAN&&lastScr!==null)cutFanfare(.5)}catch(e){}
   app.classList.toggle("still",!fresh);
   if(!fresh)app.classList.remove("enter");
   app.innerHTML = f();
@@ -802,7 +803,8 @@ function vRules(){
   <p><b>Everybody Chat:</b> no Selector. Everyone plays, then everyone points at their favourite on three.</p>
   <p><b>Table laughed:</b> on one phone, if the whole table loses it at an answer, hold the card. No points, it just marks the card as a keeper.</p>
   <p><b>Sound Clash:</b> two players face off each round, the table votes with hands up, both go to the back of the line.</p>
-  <p><b>Granny Rules:</b> one judge all game, two teams huddle and agree one Reply.</p></div>
+  <p><b>Granny Rules:</b> one judge all game, two teams huddle and agree one Reply.</p>
+  <p class="legal" style="padding:10px 0 0">© 2026 Nicholas Stamp. All rights reserved.</p></div>
   <div class="bar"><button class="btn" id="back">Back</button></div>`;
 }
 function progress(){return `Round ${S.round+1} of ${S.total}`}
@@ -1389,7 +1391,7 @@ function ac(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)r
 const fx=()=>muted()||!sfxOn()?null:ac();
 /* Real sound-system sounds (Dec 5): recordings in snd/, each one free for commercial use (sources and licenses in snd/CREDITS.md).
    Voice clips (voice-*.mp3) are optional: drop a family recording in snd/ with that name and it plays; missing files are skipped. */
-const SND_FILES={siren:"snd/siren.mp3",horn:"snd/horn.mp3",rewind:"snd/rewind.mp3",riddim:"snd/riddim.mp3","voice-laughbuild":"snd/voice-laughbuild.mp3",
+const SND_FILES={siren:"snd/siren.mp3",horn:"snd/horn.mp3",rewind:"snd/rewind.mp3",riddim:"snd/riddim.mp3","voice-laugh":"snd/voice-laugh.mp3","voice-laughbig":"snd/voice-laughbig.mp3",
   "voice-pullup":"snd/voice-pullup.mp3","voice-midead":"snd/voice-midead.mp3","voice-wheel":"snd/voice-wheel.mp3"};
 const SND={};let SND_REQ=false,DUBIN=null;
 function sndLoad(){if(SND_REQ||!AC||typeof fetch!=="function")return;SND_REQ=true;const a=AC;
@@ -1428,13 +1430,14 @@ function siren(a,t,dur,pk){const t0=a.currentTime+t,o=a.createOscillator(),g=a.c
    The long one, for the game winner, adds a second phrase and a snare roll before the horns. */
 const N={E4:329.63,G4:392,A4:440,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,C6:1046.5};
 let FAN=null;
-function cutFanfare(){const g=FAN;FAN=null;if(!g||!AC)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+.06)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},400)}
+function cutFanfare(sec){sec=sec||.06;const g=FAN;FAN=null;if(!g||!AC)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+sec)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},sec*1000+340)}
 // the fanfare plays into its own gain so Undo can cut it off cleanly
 function fanfare(long){const a=fx();if(!a)return;const FB=a.createGain();FB.connect(MB);const keep=MB;MB=FB;try{fanfare0(long)}finally{MB=keep}FAN=FB}
 function fanfare0(long){const a=fx();if(!a)return;
   if(SND.horn&&SND.siren){let t=0;
     if(long&&play("voice-wheel",{gain:1}))t=sndLen("voice-wheel")+.05;
-    play("horn",{t,gain:.85,dur:Math.min(2.6,sndLen("horn"))});play("siren",{t:t+.45,gain:.5,dub:true,dur:Math.min(long?4:2.6,sndLen("siren"))});return}
+    play("horn",{t,gain:.85,dur:Math.min(2.6,sndLen("horn"))});play("siren",{t:t+.45,gain:long&&SND["voice-laughbig"]?.32:.5,dub:true,dur:Math.min(long?4:2.6,sndLen("siren"))});
+    if(long)play("voice-laughbig",{t:t+.9,gain:1});return}
   const s=.13;
   const p1=[["G4","E4",0,.11],["C5","G4",1,.11],["E5","C5",2,.11],["G5","E5",3,.11],["E5","C5",4,.09],[long?"C6":"G5",long?"G5":"E5",5,.62]];
   p1.forEach(([hi,lo,k,d])=>{const t=k*s,v=k===5;brass(a,N[hi],t,d,.55,v);brass(a,N[lo],t,d,.42,v);if(k>=3)snare(a,t,.55)});crash(a,5*s,.32);
