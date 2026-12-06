@@ -24,3 +24,7 @@ automatically (no code change). Missing files fall back to the sounds above.
 Replacing siren, horn, rewind or riddim works the same way. If a new riddim
 is a different length, update RIDDIM_LOOP in index.html (or set it to [0,0]
 to loop the whole file).
+
+## Nick's own recordings
+- voice-laugh.mp3: Nick Stamp's laugh, short cut (about 2 s), plays during round laughs. Recorded by Nick, all rights reserved.
+- voice-laughbig.mp3: the same laugh, long cut (about 3.8 s), plays on the end-of-game finale. Recorded by Nick, all rights reserved.

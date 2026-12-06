@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Weh Yuh Seh?</title>
-<!-- V3.5 RELEASE, built by Duet Dec 5, 2026. Same as v15-preview.html (test 0ccc069) except auto-save is ON:
-     game-end rows post to Nick's real Google Form and land in the real sheet. Adds over v3.4: hand size 7 or 10
-     (10 default), blank cards on top of the hand (0 to 9 per game, or Unlimited: hold 2, refill next round),
-     a 10-round floor with reshuffle, rewind on Pull up only, slots for Nick's recorded laughs. Rollback: 2702939. -->
+<!-- V3.6 RELEASE, built by Duet Dec 6, 2026. Same as v17-preview.html (test eccf643) except auto-save is ON:
+     game-end rows post to Nick's real Google Form and land in the real sheet. Adds over v3.5: one speaker icon
+     with Music and Effects switches and All off (replaces the Sound button and mute), Nick's own laugh (short cut
+     in round laughs, long cut on the game-end finale, fades when play moves on), copyright line in How to play,
+     10-card default saved for people whose old setting was 7. Rollback: 1b3e25e. -->
 <meta name="description" content="Weh Yuh Seh? The Jamaican party card game. Play on one phone or everyone’s phones.">
 <meta property="og:title" content="Weh Yuh Seh?">
 <meta property="og:description" content="The Jamaican party card game. Play on one phone or everyone’s phones.">
@@ -151,12 +152,17 @@ input[type=text]{font:16px -apple-system,BlinkMacSystemFont,"SF Pro Display","Se
 .cring{position:fixed;border-radius:18px;border:3px solid var(--gold);box-shadow:0 0 0 200vmax rgba(0,0,0,.62);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
 .ctip{position:fixed;left:50%;translate:-50% 0;width:min(340px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);cursor:default}
 .ctip h3{margin:2px 0 4px;font-size:20px}.ctip p{margin:0 0 12px;line-height:1.35;font-size:16px}.ctip .hstep{font-size:12px;font-weight:700;opacity:.6}.ctip .hbtns{display:flex;justify-content:space-between;gap:10px}
-.mute.mus[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
 .sndwrap{position:relative;display:inline-flex}.stepper.off b{opacity:.6}
-.sndbtn{min-height:44px;border-radius:22px;padding:0 14px;border:1px solid var(--line);background:rgba(11,13,11,.45);color:var(--cream);font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.sndbtn{display:inline-flex;align-items:center;justify-content:center;padding:0}.sndbtn svg{display:block}.sndbtn.snd-off{opacity:.7}
 .sndbtn[aria-expanded="true"]{border-color:var(--gold)}
-.sndpop{position:absolute;right:0;top:52px;z-index:60;width:250px;background:#151915;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);text-align:left}
-.sndpop[hidden]{display:none}.sndpop h3{margin:0 0 8px}.sndpop .chips{flex-direction:column;align-items:stretch}.sndpop .chip{width:100%}
+.sndpop{position:absolute;right:0;top:52px;z-index:60;width:240px;background:#151915;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);text-align:left}
+.sndpop[hidden]{display:none}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);color:var(--cream);font:inherit;font-weight:700;font-size:15px;text-align:left;cursor:pointer}
+.sw small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.sw .knob{flex:none;position:relative;width:44px;height:26px;border-radius:13px;background:rgba(255,255,255,.18);transition:background .15s}
+.sw .knob::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--cream);transition:left .15s}
+.sw[aria-checked="true"] .knob{background:var(--green)}.sw[aria-checked="true"] .knob::after{left:21px}
+.alloff{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--cream);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 #app.still .fan .card{animation:bob 6s ease-in-out infinite}
 #app.still .swap .reply{animation:wiggle .5s infinite alternate}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -626,7 +632,7 @@ function laughShow(){
     const o=document.createElement("div");o.className="lw";o.setAttribute("aria-hidden","true");document.body.appendChild(o);let st=0,built=false;
     const taps=[12,20,32,60]; // the taps escalate as the words build
     const step=()=>{o.className="lw s"+st;o.innerHTML=st===3?'<b class="lw3">MI<br>DEAD!</b>':`<b class="lw${st}">${LAUGH[st]}</b>`;tapBuzz(taps[st]);
-      if(st===0)built=!!(fx()&&play("voice-laughbuild",{gain:1,dur:Math.min(LAUGH_MS*.75/1000+.1,sndLen("voice-laughbuild"))}));
+      if(st===0)built=!!(fx()&&play("voice-laugh",{gain:1}));
       if(st<3){if(!built)sfxLaugh(st)}else{sfxMiDead();shake()}};
     step();const t=setInterval(()=>{if(st<3){st++;step()}else clearInterval(t)},LAUGH_MS/4);
     return ()=>{clearInterval(t);o.classList.add("bye");setTimeout(()=>o.remove(),450)};
@@ -671,7 +677,7 @@ function seatNames(names){const typed=new Set(names.map(n=>String(n||"").trim().
 let nkOpen=-1;
 let S = null;
 let setup = Object.assign({names:[],mode:"yaad",hand:10,laps:2,rounds:10,heat:"mixed",play:"one",me:"",timer:true,wild:2,wildInf:false},saved);
-if(![7,10].includes(setup.hand)||!store.get('wys-hand10',false)){setup.hand=10;store.set('wys-hand10',true)}
+if(![7,10].includes(setup.hand)||!store.get('wys-hand10b',false)){setup.hand=10;store.set('wys-hand10b',true);store.set('cg-setup',setup)}
 if(typeof setup.wild!=="number")setup.wild=2;setup.wildInf=!!setup.wildInf;
 if(setup.heat==="family"||!HEAT[setup.heat])setup.heat="mixed";
 if(!(setup.rounds>=1&&setup.rounds<=200))setup.rounds=10;
@@ -725,6 +731,7 @@ function render(){
   const scr=M?mKey():S?S.screen+(S.R?S.round:""):"setup";
   const hs=app.querySelector(".hand")?.scrollLeft||0;
   const fresh=scr!==lastScr;
+  try{if(fresh&&FAN&&lastScr!==null)cutFanfare(.5)}catch(e){}
   app.classList.toggle("still",!fresh);
   if(!fresh)app.classList.remove("enter");
   app.innerHTML = f();
@@ -734,10 +741,10 @@ function render(){
   if(M)bindM();else bind();
   try{window.claude?.hot?.snapshot?.(()=>({S,setup}))}catch(e){}
 }
-function top(right){return `<div class="top"><span class="brand">Weh Yuh Seh?</span><span class="tright">${right?`<span class="pill">${right}</span>`:""}${helpBtn()}${muteBtn()}</span></div>`}
+function top(right){return `<div class="top"><span class="brand">Weh Yuh Seh?</span><span class="tright">${right?`<span class="pill">${right}</span>`:""}${helpBtn()}${soundBtn()}</span></div>`}
 function vSetup(){
   const m=setup.mode;
-  return `<div class="top home"><span></span><span class="tright">${soundBtn()}${muteBtn()}</span></div>
+  return `<div class="top home"><span></span><span class="tright">${soundBtn()}</span></div>
   <div class="logo-wrap"><h1 class="logo" aria-label="Weh Yuh Seh?"><span class="l1">Weh Yuh</span><span class="l2">Seh?</span></h1><p class="tagline">The Jamaican party card game</p></div>
   <div class="fan deal" aria-hidden="true">
     <div class="card chat">Granny cure fi every sickness: <span class="blank"></span><span class="tag">Chat</span></div>
@@ -794,7 +801,8 @@ function vRules(){
   <p><b>Everybody Chat:</b> no Selector. Everyone plays, then everyone points at their favourite on three.</p>
   <p><b>Table laughed:</b> on one phone, if the whole table loses it at an answer, hold the card. No points, it just marks the card as a keeper.</p>
   <p><b>Sound Clash:</b> two players face off each round, the table votes with hands up, both go to the back of the line.</p>
-  <p><b>Granny Rules:</b> one judge all game, two teams huddle and agree one Reply.</p></div>
+  <p><b>Granny Rules:</b> one judge all game, two teams huddle and agree one Reply.</p>
+  <p class="legal" style="padding:10px 0 0">© 2026 Nicholas Stamp. All rights reserved.</p></div>
   <div class="bar"><button class="btn" id="back">Back</button></div>`;
 }
 function progress(){return `Round ${S.round+1} of ${S.total}`}
@@ -1337,18 +1345,29 @@ function setScene(){
 }
 const muted=()=>!!store.get('wys-mute',false);
 // lobby music on/off, right in the lobby's top bar
-const musicBtn=()=>`<button class="mute mus" data-mtog aria-pressed="${lobbyMusicOn()}" aria-label="${lobbyMusicOn()?"Lobby music on":"Lobby music off"}">♫</button>`;
 function clearLaughs(){try{document.querySelectorAll(".lw").forEach(e=>e.remove())}catch(e){}}
-if(window.addEventListener)window.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("[data-mtog]");if(!b)return;e.preventDefault();store.set('wys-lobbymusic',!lobbyMusicOn());render()},true);
 let sndOpen=false;
-const soundBtn=()=>`<span class="sndwrap"><button class="sndbtn" data-sndmenu aria-expanded="${sndOpen}" aria-haspopup="true">🔊 Sound</button><div class="sndpop" role="group" aria-label="Sound" ${sndOpen?"":"hidden"}><h3>Sound</h3><div class="chips">
-<button class="chip" data-mtog aria-pressed="${lobbyMusicOn()}">Music ${lobbyMusicOn()?"on":"off"}<small>Lobby riddim</small></button>
-<button class="chip" data-sfx aria-pressed="${sfxOn()}">Effects ${sfxOn()?"on":"off"}<small>Horns, siren, pull up, cards</small></button></div></div></span>`;
-if(window.addEventListener)window.addEventListener("click",e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+// what's actually playing: mute (All off) silences both
+const musEff=()=>!muted()&&lobbyMusicOn(), fxEff=()=>!muted()&&sfxOn();
+const sndState=()=>musEff()&&fxEff()?"on":fxEff()?"nomusic":musEff()?"nofx":"off";
+const SND_LABEL={on:"Sound: music and effects on",nomusic:"Sound: music off, effects on",nofx:"Sound: effects off, music on",off:"Sound: all off"};
+const sndIcon=st=>{const sp='<path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/>',ln='stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"';
+  const note='<circle cx="17" cy="16.5" r="2.2" fill="currentColor"/><path d="M19.2 16.5V7.5l3 1.2" '+ln+'/>';
+  const body=st==="on"?'<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" '+ln+'/>':st==="nomusic"?note+'<path d="M14.5 6.5l9 12" stroke="#e5484d" stroke-width="2.2" stroke-linecap="round"/>':st==="nofx"?note:'<path d="M16 9l6 6M22 9l-6 6" '+ln+'/>';
+  return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${sp}${body}</svg>`};
+const sndSwitch=(attr,on,name,sub)=>`<button class="sw" role="switch" ${attr} aria-checked="${on}"><span>${name}<small>${sub}</small></span><i class="knob" aria-hidden="true"></i></button>`;
+const soundBtn=()=>{const st=sndState();return `<span class="sndwrap"><button class="mute sndbtn snd-${st}" data-sndmenu aria-haspopup="true" aria-expanded="${sndOpen}" aria-label="${SND_LABEL[st]}">${sndIcon(st)}</button><div class="sndpop" role="group" aria-label="Sound settings" ${sndOpen?"":"hidden"}>
+${sndSwitch("data-mtog",musEff(),"Music","Lobby riddim")}${sndSwitch("data-sfx",fxEff(),"Effects","Horns, siren, pull up, cards")}
+<button class="alloff" data-alloff>${st==="off"?"Turn sound on":"All off"}</button></div></span>`};
+// flip one switch; if everything was muted, coming back turns on only the one you tapped
+const sndFlip=(key,on)=>{if(muted()){store.set('wys-mute',false);store.set('wys-lobbymusic',key==='wys-lobbymusic');store.set('wys-sfx',key==='wys-sfx')}else store.set(key,!on())};
+if(window.addEventListener){window.addEventListener("click",e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
   if(t.closest("[data-sndmenu]")){e.preventDefault();sndOpen=!sndOpen;render();return}
-  if(t.closest("[data-sfx]")){e.preventDefault();store.set('wys-sfx',!sfxOn());render();return}
+  if(t.closest("[data-mtog]")){e.preventDefault();sndFlip('wys-lobbymusic',lobbyMusicOn);render();return}
+  if(t.closest("[data-sfx]")){e.preventDefault();sndFlip('wys-sfx',sfxOn);render();if(fxEff()){ac();sfxClick()}return}
+  if(t.closest("[data-alloff]")){e.preventDefault();if(sndState()==="off"){store.set('wys-mute',false);store.set('wys-lobbymusic',true);store.set('wys-sfx',true)}else store.set('wys-mute',true);render();if(fxEff()){ac();sfxClick()}return}
   if(sndOpen&&!t.closest(".sndwrap")){sndOpen=false;document.querySelectorAll(".sndpop").forEach(p=>p.hidden=true);document.querySelectorAll("[data-sndmenu]").forEach(b=>b.setAttribute("aria-expanded","false"))}},true);
-const muteBtn=()=>`<button class="mute" data-mute aria-pressed="${muted()}" aria-label="${muted()?"Sound off":"Sound on"}">${muted()?"🔇":"🔊"}</button>`;
+ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&sndOpen){sndOpen=false;render();const b=document.querySelector("[data-sndmenu]");if(b)b.focus()}})}
 /* ===== Sound (Dec 5, Duet): everything synthesized in code (Web Audio), no files, no licensing.
    One master bus: every sound goes into MB, through a gentle high-pass (phone speakers can't play deep bass)
    and a compressor, so peaks can sit around 0.6 to 0.8 and stay loud on a phone without clipping.
@@ -1370,7 +1389,7 @@ function ac(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)r
 const fx=()=>muted()||!sfxOn()?null:ac();
 /* Real sound-system sounds (Dec 5): recordings in snd/, each one free for commercial use (sources and licenses in snd/CREDITS.md).
    Voice clips (voice-*.mp3) are optional: drop a family recording in snd/ with that name and it plays; missing files are skipped. */
-const SND_FILES={siren:"snd/siren.mp3",horn:"snd/horn.mp3",rewind:"snd/rewind.mp3",riddim:"snd/riddim.mp3","voice-laughbuild":"snd/voice-laughbuild.mp3",
+const SND_FILES={siren:"snd/siren.mp3",horn:"snd/horn.mp3",rewind:"snd/rewind.mp3",riddim:"snd/riddim.mp3","voice-laugh":"snd/voice-laugh.mp3","voice-laughbig":"snd/voice-laughbig.mp3",
   "voice-pullup":"snd/voice-pullup.mp3","voice-midead":"snd/voice-midead.mp3","voice-wheel":"snd/voice-wheel.mp3"};
 const SND={};let SND_REQ=false,DUBIN=null;
 function sndLoad(){if(SND_REQ||!AC||typeof fetch!=="function")return;SND_REQ=true;const a=AC;
@@ -1409,13 +1428,14 @@ function siren(a,t,dur,pk){const t0=a.currentTime+t,o=a.createOscillator(),g=a.c
    The long one, for the game winner, adds a second phrase and a snare roll before the horns. */
 const N={E4:329.63,G4:392,A4:440,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,C6:1046.5};
 let FAN=null;
-function cutFanfare(){const g=FAN;FAN=null;if(!g||!AC)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+.06)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},400)}
+function cutFanfare(sec){sec=sec||.06;const g=FAN;FAN=null;if(!g||!AC)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+sec)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},sec*1000+340)}
 // the fanfare plays into its own gain so Undo can cut it off cleanly
 function fanfare(long){const a=fx();if(!a)return;const FB=a.createGain();FB.connect(MB);const keep=MB;MB=FB;try{fanfare0(long)}finally{MB=keep}FAN=FB}
 function fanfare0(long){const a=fx();if(!a)return;
   if(SND.horn&&SND.siren){let t=0;
     if(long&&play("voice-wheel",{gain:1}))t=sndLen("voice-wheel")+.05;
-    play("horn",{t,gain:.85,dur:Math.min(2.6,sndLen("horn"))});play("siren",{t:t+.45,gain:.5,dub:true,dur:Math.min(long?4:2.6,sndLen("siren"))});return}
+    play("horn",{t,gain:.85,dur:Math.min(2.6,sndLen("horn"))});play("siren",{t:t+.45,gain:long&&SND["voice-laughbig"]?.32:.5,dub:true,dur:Math.min(long?4:2.6,sndLen("siren"))});
+    if(long)play("voice-laughbig",{t:t+.9,gain:1});return}
   const s=.13;
   const p1=[["G4","E4",0,.11],["C5","G4",1,.11],["E5","C5",2,.11],["G5","E5",3,.11],["E5","C5",4,.09],[long?"C6":"G5",long?"G5":"E5",5,.62]];
   p1.forEach(([hi,lo,k,d])=>{const t=k*s,v=k===5;brass(a,N[hi],t,d,.55,v);brass(a,N[lo],t,d,.42,v);if(k>=3)snare(a,t,.55)});crash(a,5*s,.32);
@@ -1480,12 +1500,10 @@ if(window.addEventListener){
   // iPhone only lets sound start from a tap: resume (and prime) the audio on every tap until it's running
   const unlock=()=>{const a=ac();if(!a||a.state==="running")return;try{a.resume();const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}catch(e){}};
   ["pointerdown","touchend","click"].forEach(ev=>window.addEventListener(ev,unlock,{capture:true,passive:true}));
-  window.addEventListener("click",e=>{const m=e.target&&e.target.closest&&e.target.closest("[data-mute]");if(!m)return;e.preventDefault();e.stopPropagation();
-    store.set('wys-mute',!muted());document.querySelectorAll("[data-mute]").forEach(x=>{x.outerHTML=muteBtn()});if(!muted()){ac();sfxClick()}syncLobbyMusic()},true);
   window.addEventListener("click",e=>{const h=e.target&&e.target.closest&&e.target.closest("[data-help]");if(!h)return;e.preventDefault();e.stopPropagation();sfxClick();showHowto()},true);
   // taps: a light tick on cards, a subtle click on buttons (Undo and Share have their own sounds)
   window.addEventListener("click",e=>{if(e.defaultPrevented)return;const t=e.target&&e.target.closest&&e.target.closest("button,[data-card],[data-mcard]");if(!t||t.disabled)return;
-    if(t.matches("[data-mute],[data-help],[data-share],[data-shclose],#jundo,[data-hnext],[data-hskip]"))return;
+    if(t.matches("[data-sndmenu],[data-help],[data-share],[data-shclose],#jundo,[data-hnext],[data-hskip]"))return;
     if(t.matches("[data-card],[data-mcard]"))sfxTick(t.classList.contains("sel"));else sfxClick()},true);
 }
 /* After every render: the deal riffle on a fresh hand, score bumps, the join chime, the first-play how-to. */
@@ -2020,7 +2038,7 @@ function act(kind,payload){
 
 /* ---- views ---- */
 const nameOf=(d,pid)=>{const p=d.pl.find(x=>x[0]===pid);return p?p[1]:"Someone"};
-function mTop(right){const d=M.st;return `<div class="top"><span class="brand">Weh Yuh Seh?</span>${callBtn(d)}<span class="pill"><i class="live ${M.conn?"":"off"}" aria-hidden="true"></i>Room ${esc((M.code||"").toUpperCase())}${right?` · ${right}`:""}</span>${d&&d.ph==="lobby"?soundBtn():""}${helpBtn()}${muteBtn()}</div>`}
+function mTop(right){const d=M.st;return `<div class="top"><span class="brand">Weh Yuh Seh?</span>${callBtn(d)}<span class="pill"><i class="live ${M.conn?"":"off"}" aria-hidden="true"></i>Room ${esc((M.code||"").toUpperCase())}${right?` · ${right}`:""}</span>${helpBtn()}${soundBtn()}</div>`}
 function roster(d,mark){return `<div class="roster">${d.pl.map(p=>`<span class="tagp ${mark&&mark(p[0])?"done":""} ${p[0]===myPid?"me":""}">${esc(p[1])}${p[0]===d.host?" · host":""}</span>`).join("")}</div>`}
 function hostBar(extra){return M.role==="host"?extra:""}
 function vM(){
