@@ -54,9 +54,10 @@ p{margin:0 0 10px}
 .reply .num{position:absolute;right:12px;top:10px;font:15px/28px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--ink);text-align:center}
 .swap .reply{animation:wiggle .5s infinite alternate}
 @keyframes wiggle{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
-.hand{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 16px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}
+.hand{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:16px;padding:10px 4px 16px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}
 .hand::-webkit-scrollbar{display:none}
 .hand>.reply,.hand .hc{flex:0 0 min(64vw,240px);scroll-snap-align:center;min-height:170px}
+.hand>:first-child{scroll-snap-align:start}.hand>:last-child{scroll-snap-align:end}
 .hand .hc{position:relative;display:flex}
 .hand .hc>.reply{flex:1 1 auto;min-height:170px}
 .lol{position:absolute;right:10px;bottom:10px;min-height:36px;min-width:44px;border-radius:999px;border:1px solid rgba(0,0,0,.18);background:#fff;color:#111311;font:700 14px/1 system-ui,sans-serif;padding:6px 12px;cursor:pointer;z-index:2}
