@@ -155,7 +155,7 @@ input[type=text]{font:16px -apple-system,BlinkMacSystemFont,"SF Pro Display","Se
 .ctip{position:fixed;left:50%;translate:-50% 0;width:min(340px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);cursor:default}
 .ctip h3{margin:2px 0 4px;font-size:20px}.ctip p{margin:0 0 12px;line-height:1.35;font-size:16px}.ctip .hstep{font-size:12px;font-weight:700;opacity:.6}.ctip .hbtns{display:flex;justify-content:space-between;gap:10px}
 .mute.mus[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
-.sndwrap{position:relative;display:inline-flex}
+.sndwrap{position:relative;display:inline-flex}.stepper.off b{opacity:.6}
 .sndbtn{min-height:44px;border-radius:22px;padding:0 14px;border:1px solid var(--line);background:rgba(11,13,11,.45);color:var(--cream);font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
 .sndbtn[aria-expanded="true"]{border-color:var(--gold)}
 .sndpop{position:absolute;right:0;top:52px;z-index:60;width:250px;background:#151915;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);text-align:left}
@@ -548,7 +548,13 @@ const CHEEKY = new Set(DECK.chatH.concat(DECK.replyH));
 const RAW = new Set(DECK.chatR.concat(DECK.replyR));
 const tier = s => RAW.has(s)?"raw":CHEEKY.has(s)?"cheeky":"clean";
 const duppies = () => [];
-const WILD = 2, WORDS = 10;
+const WILD = 2, WORDS = 10, WILD_MAX = 9, WILD_HOLD = 2;
+/* Blank cards ride on top of the hand: a 10-card hand is 10 Replies plus the blanks.
+   A fixed count is dealt once per game. Unlimited means you hold up to 2, and a used one comes back next round. */
+const wildStart=(n,inf)=>inf?WILD_HOLD:Math.max(0,Math.min(WILD_MAX,n|0));
+const wildLine=(n,inf)=>inf?"Unlimited blank cards: you hold up to 2, and a used one comes back next round.":n===0?"No blank cards this game.":`You start with ${n} blank card${n===1?"":"s"} on top of your hand.`;
+const wildShort=(n,inf)=>inf?"unlimited blanks":n===0?"no blanks":n+(n===1?" blank":" blanks");
+const wildTop=(hand,blank,inf)=>{if(!inf)return hand;const b=hand.filter(c=>c===blank).length;for(let i=b;i<WILD_HOLD;i++)hand.push(blank);return hand};
 const writeRound = t => t<=8?2:4;
 const fixQ = t => {t=clean(t,140);if(!t)return "";t=t.replace(/_{2,}/g,"___");if(!/___/.test(t))t=t.replace(/[.?!]*$/,"")+" ___.";return t.split("___").length>3?t.split("___").slice(0,3).join("___")+t.split("___").slice(3).join(""):t};
 const pool = () => HEAT[(S&&S.heat)||setup.heat]||HEAT.mixed;
@@ -564,11 +570,13 @@ function maxRounds(heat,mode,P,hand,phone){
   const C=chats.length,k=chats.filter(c=>blanks(c)>1).length,e=(!phone&&mode==="yaad")?chats.length-chats.filter(c=>!EVERYBODY.includes(c)).length:0;
   const R=D.reply.length;
   const plays=mode==="granny"||mode==="clash"?2:Math.max(1,P-1);
-  const start=mode==="granny"?2*(hand+3-WILD)+2:P*(hand-WILD+1);
+  const start=mode==="granny"?2*(hand+3)+2:P*(hand+1);
   let r=0;while(r<C){const n=r+1;if(start+plays*(n+Math.min(n,k))+2*Math.min(n,e)>R)break;r=n}
   return Math.max(1,r);
 }
-const oneMax=()=>maxRounds(setup.heat,setup.mode,Math.max(3,setup.names.length),setup.hand,false);
+const ROUND_FLOOR=10;
+const oneRaw=()=>maxRounds(setup.heat,setup.mode,Math.max(3,setup.names.length),setup.hand,false);
+const oneMax=()=>Math.max(ROUND_FLOOR,oneRaw());
 const KEEP = /^(Granny|Grandma|Grandpa|Mummy|Uncle|Auntie|Excelsior|Vicks|CXC|JPS|Jonkanoo|Champs|Washington|PriceSmart|Western|Beres|Shelly|Norman|Half Way|"|Mi |Yuh)/;
 const PROPER = /^(Beenie|Bob|Boston|Bounty|Calabar|Chronixx|Clarks|Coronation|Devon|Elephant Man|Emancipendence|Hellshire|Ity|Lady Saw|Leon|Mandela|Ninja Man|Pocket Rocket|Portmore|Sean Paul|Shenseea|Sting|Sumfest|Usain|Wray|Christmas|Friday|Saturday|Sunday|National|Spice|Shaggy|Koffee|Masicka|Grace Jones|Toni-Ann|Merlene|Ding Dong|Bolt|Negril|Kingston|Miss Lou|Holy Ghost|God|Jesus|Mandem)\b/;
 const fit = (t,start) => start||KEEP.test(t)||PROPER.test(t)||/^\S[A-Z]/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
@@ -581,7 +589,7 @@ function compose(chat, texts){
 }
 const fillWith=(chat,get)=>{const parts=String(chat).split("___");let out=parts[0];for(let k=1;k<parts.length;k++){out+=get(k-1,out)+parts[k]}return out};
 const plain=(chat,texts)=>fillWith(chat,(k,before)=>adj(before,texts[Math.min(k,texts.length-1)]||"___"));
-const TESTNOTE=`<div class="panel test testnote"><b>Quick tips.</b> You’ve got 2 blank cards: write your own Reply, and if it wins, it counts. Hold any card that makes you laugh, even the question, even if you never play it. Hold it again to take the laugh back. On everyone’s phones, the played Reply with the most laughs earns its writer a Crowd Pick point. At the end the host’s phone sends tonight’s cards and laughs to Nick’s sheet, with no names. Tick Don’t save on a card you write to keep it out.</div>`;
+const TESTNOTE=`<div class="panel test testnote"><b>Quick tips.</b> Blank cards let you write your own Reply, and if it wins, it counts. Hold any card that makes you laugh, even the question, even if you never play it. Hold it again to take the laugh back. On everyone’s phones, the played Reply with the most laughs earns its writer a Crowd Pick point. At the end the host’s phone sends tonight’s cards and laughs to Nick’s sheet, with no names. Tick Don’t save on a card you write to keep it out.</div>`;
 const markLk=(el,on)=>{if(!el)return;const x=el.querySelector(".lk");if(on&&!x)el.insertAdjacentHTML("beforeend",LK);if(!on&&x)x.remove()};
 const LK=`<span class="lk" aria-label="You laughed at this">😂</span>`;
 /* Hold to laugh: press and hold a card ~400ms. The click that follows a hold is
@@ -618,10 +626,11 @@ function shake(){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)r
    screen, with the bass hit and the screen shake. Each stage has its own sound. */
 function laughShow(){
   try{
-    const o=document.createElement("div");o.className="lw";o.setAttribute("aria-hidden","true");document.body.appendChild(o);let st=0;
+    const o=document.createElement("div");o.className="lw";o.setAttribute("aria-hidden","true");document.body.appendChild(o);let st=0,built=false;
     const taps=[12,20,32,60]; // the taps escalate as the words build
     const step=()=>{o.className="lw s"+st;o.innerHTML=st===3?'<b class="lw3">MI<br>DEAD!</b>':`<b class="lw${st}">${LAUGH[st]}</b>`;tapBuzz(taps[st]);
-      if(st<3)sfxLaugh(st);else{sfxMiDead();shake()}};
+      if(st===0)built=!!(fx()&&play("voice-laughbuild",{gain:1,dur:Math.min(LAUGH_MS*.75/1000+.1,sndLen("voice-laughbuild"))}));
+      if(st<3){if(!built)sfxLaugh(st)}else{sfxMiDead();shake()}};
     step();const t=setInterval(()=>{if(st<3){st++;step()}else clearInterval(t)},LAUGH_MS/4);
     return ()=>{clearInterval(t);o.classList.add("bye");setTimeout(()=>o.remove(),450)};
   }catch(e){return ()=>{}}
@@ -664,7 +673,9 @@ function seatNames(names){const typed=new Set(names.map(n=>String(n||"").trim().
   return names.map((n,i)=>String(n||"").trim()||(k<pool.length?pool[k++]:"Player "+(i+1)))}
 let nkOpen=-1;
 let S = null;
-let setup = Object.assign({names:[],mode:"yaad",hand:7,laps:2,rounds:10,heat:"mixed",play:"one",me:"",timer:true},saved);
+let setup = Object.assign({names:[],mode:"yaad",hand:10,laps:2,rounds:10,heat:"mixed",play:"one",me:"",timer:true,wild:2,wildInf:false},saved);
+if(![7,10].includes(setup.hand)||!store.get('wys-hand10',false)){setup.hand=10;store.set('wys-hand10',true)}
+if(typeof setup.wild!=="number")setup.wild=2;setup.wildInf=!!setup.wildInf;
 if(setup.heat==="family"||!HEAT[setup.heat])setup.heat="mixed";
 if(!(setup.rounds>=1&&setup.rounds<=200))setup.rounds=10;
 let ui = {sel:[],swap:false,duppy:"",rev:0,crowd:{}};
@@ -673,15 +684,15 @@ const fb = store.get('cg-feedback',{});
 function newGame(){
   const names = seatNames(setup.names);
   const replyDeck = freshFirst(shuffle(HEAT[setup.heat].reply.concat(duppies())),"r",x=>x);
-  S = {heat:setup.heat,mode:setup.mode,hand:setup.hand,laps:setup.laps,players:names.map(n=>({name:n,score:0,pull:1})),chat:freshFirst(shuffle(HEAT[setup.heat].chat),"c",x=>x),reply:replyDeck,round:0,log:[],teams:null,queue:null,judge:0,screen:"round",tie:null,scene:sceneFor(new Date().getHours()),timer:setup.timer!==false};
+  S = {heat:setup.heat,mode:setup.mode,hand:setup.hand,wild:wildStart(setup.wild,setup.wildInf),wInf:!!setup.wildInf,laps:setup.laps,players:names.map(n=>({name:n,score:0,pull:1})),chat:freshFirst(shuffle(HEAT[setup.heat].chat),"c",x=>x),reply:replyDeck,round:0,log:[],teams:null,queue:null,judge:0,screen:"round",tie:null,scene:sceneFor(new Date().getHours()),timer:setup.timer!==false};
   if(S.mode==="granny"){
     const rest = S.players.slice(1);
     S.teams=[{name:"Team Ackee",members:[],score:0,pull:1,hand:[]},{name:"Team Saltfish",members:[],score:0,pull:1,hand:[]}];
     rest.forEach((p,i)=>S.teams[i%2].members.push(p.name));
-    S.teams.forEach(t=>t.hand=draw(S.hand+3-WILD).concat(Array(WILD).fill(DUPPY)));
+    S.teams.forEach(t=>t.hand=draw(S.hand+3).concat(Array(S.wild).fill(DUPPY)));
     S.total = Math.min(setup.rounds,oneMax());
   } else {
-    S.players.forEach(p=>p.hand=draw(S.hand-WILD).concat(Array(WILD).fill(DUPPY)));
+    S.players.forEach(p=>p.hand=draw(S.hand).concat(Array(S.wild).fill(DUPPY)));
     if(S.mode==="clash"){S.queue=S.players.map((p,i)=>i);S.total=Math.min(setup.rounds,oneMax())}
     else S.total=Math.min(setup.rounds,oneMax());
   }
@@ -695,6 +706,7 @@ function freshFirst(arr,k,key){const seen=new Set(seenGet(k));const old=[],neu=[
   if(neu.length<Math.max(6,arr.length*.2)){store.set('wys-seen-'+k,[]);return arr}return old.concat(neu)}
 function draw(n){const out=[];for(let i=0;i<n;i++){if(!S.reply.length){const held=new Set([].concat(out,...(S.players||[]).map(p=>p.hand||[]),...(S.teams||[]).map(t=>t.hand||[])));S.reply=shuffle(pool().reply.filter(c=>!held.has(c)).concat(duppies()))}{const c=S.reply.pop();seenAdd("r",c);out.push(c)}}return out}
 function startRound(chat){
+  if(S.wInf)(S.teams||S.players).forEach(x=>{if(x.hand)wildTop(x.hand,DUPPY,true)});
   if(!S.chat.length)S.chat=shuffle(pool().chat);
   const c = chat||S.chat.pop();if(!chat)seenAdd("c",c);
   const R = {chat:c,need:blanks(c)||1,subs:[],order:[],cur:0,everybody:EVERYBODY.includes(c)&&S.mode==="yaad"&&!S.tie};
@@ -747,7 +759,7 @@ function vSetup(){
   </div></div>
   <div class="panel">${gsetRow(gsetSummary(true))}${gsetOpen?`<div class="gbody" id="gbody">
   ${heatHand()}
-  <h3>Rounds</h3><div class="stepper"><button class="chip" data-rstep="-1" aria-label="Fewer rounds">−</button><b id="rcount" aria-live="polite">${Math.min(setup.rounds,oneMax())}</b><button class="chip" data-rstep="1" aria-label="More rounds">+</button></div><p class="note" style="margin:6px 0 0">Up to ${oneMax()} rounds for ${Math.max(3,setup.names.length)} players before any card comes back.</p>
+  <h3>Rounds</h3><div class="stepper"><button class="chip" data-rstep="-1" aria-label="Fewer rounds">−</button><b id="rcount" aria-live="polite">${Math.min(setup.rounds,oneMax())}</b><button class="chip" data-rstep="1" aria-label="More rounds">+</button></div><p class="note" style="margin:6px 0 0">${oneRaw()>=Math.min(setup.rounds,oneMax())?`Up to ${oneRaw()} rounds for ${Math.max(3,setup.names.length)} players before any card comes back.`:`<b>Cards come back after round ${oneRaw()}</b> with ${Math.max(3,setup.names.length)} players and ${setup.hand}-card hands. Played cards get shuffled back in. 7-card hands or the Full deck go longer.`}</p>
   <h3>Clock</h3><div class="chips"><button class="chip" data-timer aria-pressed="${setup.timer!==false}">${setup.timer!==false?"60 seconds a turn":"Clock off"}<small>${setup.timer!==false?"90 to write a card · from round 2":"No time limit"}</small></button></div>
 </div>`:""}</div>
   <div class="bar"><button class="btn ghost small" id="rules">How to play</button><button class="btn" id="go">Deal</button></div>`}`;
@@ -755,12 +767,15 @@ function vSetup(){
 /* Game settings: one row with the current picks; tap to open the choices. */
 let gsetOpen=false;
 function gsetSummary(one){const p=[];
-  p.push(setup.heat==="dark"?"After Dark only":"Full deck",setup.hand+" cards");
+  p.push(setup.heat==="dark"?"After Dark only":"Full deck",setup.hand+" cards",wildShort(setup.wild,setup.wildInf));
   if(one){const r=Math.min(setup.rounds,oneMax());p.push(r+(r===1?" round":" rounds"),setup.timer!==false?"60s clock":"no clock")}
   if(!sfxOn())p.push("effects off");return p.join(", ")}
 const gsetRow=sum=>`<button class="gset" data-gset aria-expanded="${gsetOpen}" aria-controls="gbody"><span><b>Game settings</b><small>${esc(sum)}</small></span><i aria-hidden="true">⌄</i></button>`;
 const heatHand=()=>`<h3>Heat</h3><div class="chips">${[["mixed","Full deck","Including After Dark"],["dark","After Dark only","Cheeky and raw"]].map(([k,t,s])=>`<button class="chip" data-heat="${k}" aria-pressed="${setup.heat===k}">${t}<small>${s}</small></button>`).join("")}</div><p class="note" style="margin:6px 0 0">${HEAT[setup.heat].chat.length} Chat cards, ${HEAT[setup.heat].reply.length+(setup.heat==="family"?0:5)} Reply cards in this deck.</p>
-  <h3>Hand size</h3><div class="chips">${[5,7].map(n=>`<button class="chip" data-hand="${n}" aria-pressed="${setup.hand===n}">${n} cards</button>`).join("")}</div>`;
+  <h3>Hand size</h3><div class="chips">${[7,10].map(n=>`<button class="chip" data-hand="${n}" aria-pressed="${setup.hand===n}">${n} cards</button>`).join("")}</div>
+  <h3>Wildcards</h3><div class="stepper${setup.wildInf?" off":""}"><button class="chip" data-wstep="-1" aria-label="Fewer blank cards"${setup.wildInf?" disabled":""}>−</button><b id="wcount" aria-live="polite">${setup.wildInf?"∞":setup.wild}</b><button class="chip" data-wstep="1" aria-label="More blank cards"${setup.wildInf?" disabled":""}>+</button></div>
+  <div class="chips" style="margin-top:8px"><button class="chip" data-winf aria-pressed="${setup.wildInf}">Unlimited ${setup.wildInf?"on":"off"}<small>Hold up to 2, a used one comes back next round</small></button></div>
+  <p class="note" style="margin:6px 0 0">${wildLine(setup.wild,setup.wildInf)}</p>`;
 const fxChip=()=>`<h3>Sound effects</h3><div class="chips"><button class="chip" data-sfx aria-pressed="${sfxOn()}">Effects ${sfxOn()?"on":"off"}<small>Cards, laughs, wins. Music and mute are up top.</small></button></div>`;
 function vManySetup(){
   const h=store.get('cg-host',null);const resume=h&&h.code&&h.phase!=="end";
@@ -771,7 +786,7 @@ function vManySetup(){
   <div class="bar"><button class="btn ghost small" id="rules">How to play</button>${resume?`<button class="btn ghost small" id="resume">Resume ${esc(String(h.code).toUpperCase())}</button>`:""}<button class="btn" id="host">Host a game</button></div>`;
 }
 function vRules(){
-  return `${top()}<h1>How to play</h1><div class="panel test"><p><b>Laughs count</b></p><p>You start with 2 blank cards. Write your own Reply, ten words max, and if it wins, it counts. Once a game the Selector writes the question too.</p><p>Hold any card that makes you laugh, even the question, and hold it again to take the laugh back.</p><p>On everyone’s phones, the played Reply with the most laughs each round gets its writer a <b>Crowd Pick</b> point. It needs at least 2 different people laughing, your own laughs don’t count, and a tie gets no point. Level on points at the end? Most laughs wins.</p></div><div class="panel rules"><ol>
+  return `${top()}<h1>How to play</h1><div class="panel test"><p><b>Laughs count</b></p><p>${wildLine(setup.wild,setup.wildInf)} Write your own Reply, ten words max, and if it wins, it counts. Once a game the Selector writes the question too.</p><p>Hold any card that makes you laugh, even the question, and hold it again to take the laugh back.</p><p>On everyone’s phones, the played Reply with the most laughs each round gets its writer a <b>Crowd Pick</b> point. It needs at least 2 different people laughing, your own laughs don’t count, and a tie gets no point. Level on points at the end? Most laughs wins.</p></div><div class="panel rules"><ol>
   <li>The <b>Selector</b> reads the black Chat card out loud.</li>
   <li>Everyone else picks one Reply card from their hand and passes the phone on.</li>
   <li>The Selector reads every Reply out loud. Swipe up for the next one, left to knock it out, right to pick the winner. You get 3 seconds to undo. That player gets a point.</li>
@@ -830,7 +845,7 @@ function playOne(){
   const texts=ui.sel.map(i=>a.hand[i]===DUPPY?ui.duppy.trim():a.hand[i]);
   R.subs.push({p:R.order[R.cur],texts,cards:ui.sel.map(i=>a.hand[i]),ns:!!ui.dns});
   a.hand=a.hand.filter((c,i)=>!ui.sel.includes(i));
-  a.hand=a.hand.concat(draw((S.mode==="granny"?S.hand+3:S.hand)-a.hand.length));
+  a.hand=a.hand.concat(draw((S.mode==="granny"?S.hand+3:S.hand)-a.hand.filter(c=>c!==DUPPY).length));
   ui={sel:[],swap:false,duppy:"",rev:0,crowd:{}};
   R.cur++;
   if(R.cur<R.order.length)S.screen="pass";else{R.subs.forEach(s=>s.cards.forEach(c=>{if(c!==DUPPY&&!S.played.includes(c))S.played.push(c)}));R.subs=shuffle(R.subs);S.read=S.read||{clean:0,cheeky:0,raw:0,own:0};R.subs.forEach(s=>s.cards.forEach(c=>{S.read[c===DUPPY?"own":tier(c)]++}));S.screen="toSel"}
@@ -1041,6 +1056,8 @@ function bind(){
     on("add",()=>{setup.names.push("");render();document.getElementById("n"+(setup.names.length-1))?.focus()});
     app.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{setup.mode=b.dataset.mode;store.set('cg-setup',setup);render()});
     app.querySelectorAll("[data-hand]").forEach(b=>b.onclick=()=>{setup.hand=+b.dataset.hand;store.set('cg-setup',setup);render()});
+    app.querySelectorAll("[data-wstep]").forEach(b=>b.onclick=()=>{setup.wild=Math.max(0,Math.min(WILD_MAX,(setup.wild|0)+(+b.dataset.wstep)));store.set('cg-setup',setup);render()});
+    app.querySelectorAll("[data-winf]").forEach(b=>b.onclick=()=>{setup.wildInf=!setup.wildInf;store.set('cg-setup',setup);render()});
     app.querySelectorAll("[data-heat]").forEach(b=>b.onclick=()=>{setup.heat=b.dataset.heat;store.set('cg-setup',setup);render()});
     app.querySelectorAll("[data-rstep]").forEach(b=>b.onclick=()=>{setup.rounds=Math.min(oneMax(),Math.max(3,Math.min(setup.rounds,oneMax())+(+b.dataset.rstep)));store.set('cg-setup',setup);render()});
     app.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{setup.play=b.dataset.play;store.set('cg-setup',setup);render()});
@@ -1356,7 +1373,7 @@ function ac(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)r
 const fx=()=>muted()||!sfxOn()?null:ac();
 /* Real sound-system sounds (Dec 5): recordings in snd/, each one free for commercial use (sources and licenses in snd/CREDITS.md).
    Voice clips (voice-*.mp3) are optional: drop a family recording in snd/ with that name and it plays; missing files are skipped. */
-const SND_FILES={siren:"snd/siren.mp3",horn:"snd/horn.mp3",rewind:"snd/rewind.mp3",riddim:"snd/riddim.mp3",
+const SND_FILES={siren:"snd/siren.mp3",horn:"snd/horn.mp3",rewind:"snd/rewind.mp3",riddim:"snd/riddim.mp3","voice-laughbuild":"snd/voice-laughbuild.mp3",
   "voice-pullup":"snd/voice-pullup.mp3","voice-midead":"snd/voice-midead.mp3","voice-wheel":"snd/voice-wheel.mp3"};
 const SND={};let SND_REQ=false,DUBIN=null;
 function sndLoad(){if(SND_REQ||!AC||typeof fetch!=="function")return;SND_REQ=true;const a=AC;
@@ -1400,7 +1417,7 @@ function cutFanfare(){const g=FAN;FAN=null;if(!g||!AC)return;try{const t=AC.curr
 function fanfare(long){const a=fx();if(!a)return;const FB=a.createGain();FB.connect(MB);const keep=MB;MB=FB;try{fanfare0(long)}finally{MB=keep}FAN=FB}
 function fanfare0(long){const a=fx();if(!a)return;
   if(SND.horn&&SND.siren){let t=0;
-    if(long){if(play("voice-wheel",{gain:1}))t=sndLen("voice-wheel")+.05;else if(play("rewind",{gain:.85,dur:Math.min(2.2,sndLen("rewind"))}))t=Math.min(2.2,sndLen("rewind"))}
+    if(long&&play("voice-wheel",{gain:1}))t=sndLen("voice-wheel")+.05;
     play("horn",{t,gain:.85,dur:Math.min(2.6,sndLen("horn"))});play("siren",{t:t+.45,gain:.5,dub:true,dur:Math.min(long?4:2.6,sndLen("siren"))});return}
   const s=.13;
   const p1=[["G4","E4",0,.11],["C5","G4",1,.11],["E5","C5",2,.11],["G5","E5",3,.11],["E5","C5",4,.09],[long?"C6":"G5",long?"G5":"E5",5,.62]];
@@ -1425,7 +1442,7 @@ function sfxJoin(){const a=fx();if(!a)return;tone(a,{f:783.99,type:"triangle",du
 function sfxShutter(){const a=fx();if(!a)return;noise(a,{dur:.05,f:3600,q:1,pk:.7});noise(a,{t:.08,dur:.06,f:2400,q:1,pk:.6})}
 // laugh stages climb a horn line; MI DEAD! is the big hit: punchy bass with an audible upper part, snare crack, horn stab, crash
 function sfxLaugh(st){const a=fx();if(!a)return;if(play("siren",{gain:.22,rate:[1,1.12,1.26][st]||1.26,dur:.32,dub:true}))return;brass(a,[N.C5,N.E5,N.G5][st]||N.G5,0,.14,.5);noise(a,{dur:.04,f:2600,q:3,pk:.4})}
-function sfxMiDead(){const a=fx();if(!a)return;if(play("voice-midead",{gain:1})||play("rewind",{gain:.9,dur:Math.min(1.6,sndLen("rewind"))})){play("horn",{t:.15,gain:.35,dur:.7});return}tone(a,{f:170,f2:55,glide:.3,type:"sine",dur:.45,pk:.85});tone(a,{f:340,f2:115,glide:.2,type:"triangle",dur:.3,pk:.45});
+function sfxMiDead(){const a=fx();if(!a)return;if(play("voice-midead",{gain:1})){play("horn",{t:.15,gain:.3,dur:.7});return}tone(a,{f:170,f2:55,glide:.3,type:"sine",dur:.45,pk:.85});tone(a,{f:340,f2:115,glide:.2,type:"triangle",dur:.3,pk:.45});
   snare(a,0,.8);[N.C5,N.E5,N.G5,N.C6].forEach(f=>brass(a,f,.01,.32,.32));crash(a,0,.3)}
 /* A confirmed win: the fanfare in every scene, flamethrowers in the dancehall. quiet = this phone already heard it. */
 function celebrate(quiet){
@@ -1501,7 +1518,7 @@ const TOURS={
   hand:[{s:"[data-qcard]",h:"The question",t:"This is the Chat card. The Selector reads it out and everyone else answers it with a Reply from their hand."},
     {s:".hand",h:"Your Replies",t:"Tap a Reply to play it. Swipe sideways to see the rest of your hand."},
     {s:".clock,.hand",need:()=>clockOn(),h:"The clock",t:"From round 2 you get 60 seconds to play, or 90 once you pick a blank card. The last 10 seconds tick and turn red. If time runs out, a random card from your hand goes in."},
-    {s:".hand .duppy,.hand",h:"Blank cards",t:"You start with 2 blank cards. Write your own Reply, ten words max. If it wins, it counts. Tick Don’t save to keep your card off Nick’s sheet."},
+    {s:".hand .duppy,.hand",h:"Blank cards",t:"Blank cards let you write your own Reply, ten words max. If it wins, it counts. Tick Don’t save to keep your card off Nick’s sheet."},
     {s:".hand .reply:not(.duppy),[data-qcard]",h:"Hold to laugh",t:"Hold any card that makes you laugh, even the question or one you never play, until MI DEAD! Hold it again to take the laugh back."},
     {s:null,h:"Laughs count",t:"Laughs settle ties and win the night’s awards. On everyone’s phones, the played Reply with the most laughs earns its writer a Crowd Pick point. At the end, tonight’s cards and laughs go to Nick’s sheet with no names."}],
   judge:[{s:"[data-swipe]",h:"Swipe to judge",t:"Swipe right to pick the winner, left to knock a Reply out, and up or down to look through them."},
@@ -1723,7 +1740,7 @@ const mui=()=>({sel:[],own:"",swap:false,rev:0,sent:null,picked:null,conf:-1,pul
 const CALLHOSTS=/^(call\.whatsapp\.com|chat\.whatsapp\.com|wa\.me|facetime\.apple\.com|meet\.google\.com|([a-z0-9-]+\.)?zoom\.us)$/;
 const callOK=u=>{try{const x=new URL(String(u||"").trim());return x.protocol==="https:"&&!x.username&&!x.password&&!x.port&&CALLHOSTS.test(x.hostname)&&x.href.length<400?x.href:null}catch(e){return null}};
 const callBtn=d=>{const u=d&&d.ph!=="end"?callOK(d.call):null;return u?`<a class="callbtn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Join call</a>`:""};
-const phoneMax=()=>H?maxRounds(H.heat,"yaad",Math.max(3,H.players.length),H.hand,true):10;
+const phoneMax=()=>H?Math.max(ROUND_FLOOR,maxRounds(H.heat,"yaad",Math.max(3,H.players.length),H.hand,true)):10;
 function mkCode(){const a="abcdefghjkmnpqrstuvwxyz23456789";let s="";for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
 /* ---- host side ---- */
@@ -1751,7 +1768,7 @@ function hStart(){
   if(H.players.length<3)return;
   hFbReset();H.cdeck=[];H.rdeck=[];H.round=0;H.total=Math.min(H.rounds||10,phoneMax());H.log=[];H.read={clean:0,cheeky:0,raw:0,own:0};
   H.players.forEach(p=>{p.score=0;p.pull=1});H.gm=(H.gm|0)+1;H.lr={};H.cpr={};H.cp=null;H.big=null;H.lastWp=null;H.again=false;
-  H.hands={};H.players.forEach(p=>H.hands[p.pid]=hdraw(H.hand-WILD).concat(Array(WILD).fill(-1)));H.wr=[];H.wroteQ=false;
+  H.hands={};H.players.forEach(p=>H.hands[p.pid]=hdraw(H.hand).concat(Array(H.wild==null?WILD:H.wild).fill(-1)));H.wr=[];H.wroteQ=false;
   hRound();
 }
 function hFbReset(){H.fbh={};H.fbl={};H.fbt={};H.fbq={};H.fbk={};H.fbn={};H.played=[]}
@@ -1838,6 +1855,7 @@ function hClock(now){
   }
 }
 function hRound(){
+  if(H.wInf)Object.keys(H.hands||{}).forEach(k=>wildTop(H.hands[k],-1,true));
   const p=H.players[H.round%H.players.length];
   H.sel=p.pid;H.q=null;
   H.expect=H.players.map(x=>x.pid).filter(x=>x!==H.sel);
@@ -1859,7 +1877,7 @@ function hTake(pid,cards,own,ns){
   for(const c of cards){const k=hand.indexOf(c);if(k<0)return false;hand.splice(k,1)}
   const o=cards.includes(-1)?sixWords(own):"";
   if(cards.includes(-1)&&!o)return false;
-  H.hands[pid]=hand.concat(hdraw(H.hand-hand.length));
+  H.hands[pid]=hand.concat(hdraw(H.hand-hand.filter(c=>c!==-1).length));
   H.subs.push({pid,cards:cards.slice(),own:o,ns:!!(ns&&o)});
   if(H.expect.every(x=>H.subs.some(s=>s.pid===x)))hJudge();else send();
   return true;
@@ -1898,7 +1916,7 @@ function hostPeers(ch){
       const name=clean(pr.name,16);
       if(!name||H.players.length>=10)continue;
       p={pid,name,score:0,pull:1};H.players.push(p);
-      if(H.phase!=="lobby"&&H.phase!=="end")H.hands[pid]=hdraw(H.hand);
+      if(H.phase!=="lobby"&&H.phase!=="end")H.hands[pid]=hdraw(H.hand).concat(Array(H.wInf?WILD_HOLD:(H.wild==null?WILD:H.wild)).fill(-1));
       changed=true;
     } else if(H.phase==="lobby"){const nm=clean(pr.name,16);if(nm&&nm!==p.name){p.name=nm;changed=true}}
     const pl=pr.pull;
@@ -1977,7 +1995,7 @@ function applyState(d){
 }
 function hostGame(){
   const me=clean(setup.me,16);if(!me){alertNote("Add your name first.");return}
-  H={code:mkCode(),epoch:Date.now(),ver:0,scene:sceneFor(new Date().getHours()),heat:setup.heat,hand:setup.hand,laps:setup.laps,rounds:setup.rounds,call:null,players:[{pid:myPid,name:me,score:0,pull:1}],phase:"lobby",round:0,hands:{},subs:[],order:[],expect:[],cdeck:[],rdeck:[],log:[],read:{clean:0,cheeky:0,raw:0,own:0},fbh:{},fbl:{},fbt:{},fbq:{},fbk:{},played:[],timer:setup.timer!==false};
+  H={code:mkCode(),epoch:Date.now(),ver:0,scene:sceneFor(new Date().getHours()),heat:setup.heat,hand:setup.hand,wild:wildStart(setup.wild,setup.wildInf),wInf:!!setup.wildInf,laps:setup.laps,rounds:setup.rounds,call:null,players:[{pid:myPid,name:me,score:0,pull:1}],phase:"lobby",round:0,hands:{},subs:[],order:[],expect:[],cdeck:[],rdeck:[],log:[],read:{clean:0,cheeky:0,raw:0,own:0},fbh:{},fbl:{},fbt:{},fbq:{},fbk:{},played:[],timer:setup.timer!==false};
   hostSave();connect("host",H.code);
 }
 function resumeHost(){const h=store.get('cg-host',null);if(!h||!h.code)return;H=h;if(H.phase==="play"&&H.t0){H.t0=Date.now();H.tx={}}connect("host",H.code)}
