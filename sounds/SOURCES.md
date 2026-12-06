@@ -1,7 +1,11 @@
 # Weh Yuh Seh? — game sound sources
 
-All files are Freesound preview MP3s, downloaded 2026-12-05. License for every
-file was verified on its Freesound page at download time: **Creative Commons 0**
+**Exception: laugh-fit.mp3 and laugh-extended.mp3 are not CC0.** They are Nick Stamp's own
+laugh recordings: © 2026 Nicholas Stamp, all rights reserved. They may not be copied or reused
+outside Weh Yuh Seh? without his permission.
+
+Every other file below is a Freesound preview MP3, downloaded 2026-12-05. License for each of
+those files was verified on its Freesound page at download time: **Creative Commons 0**
 ("You can copy, modify, distribute and perform the sound, even for commercial
 purposes, all without the need of asking permission to the author.").
 
@@ -23,3 +27,8 @@ Notes:
   (cdn.freesound.org/previews/414/414208_6938106-hq.mp3); its license was
   confirmed in the page HTML, which links to
   creativecommons.org/publicdomain/zero/1.0/ (CC0).
+
+| File | What it is | Owner | License |
+|---|---|---|---|
+| laugh-fit.mp3 | Nick's laugh, short cut (about 2 s) | Nicholas Stamp | © 2026, all rights reserved (not CC0) |
+| laugh-extended.mp3 | Nick's laugh, long cut (about 3.8 s) | Nicholas Stamp | © 2026, all rights reserved (not CC0) |
