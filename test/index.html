@@ -737,10 +737,10 @@ function vSetup(){
     <div class="names">${(()=>{const auto=seatNames(setup.names);const typed=setup.names.map(x=>String(x||"").trim().toLowerCase());return setup.names.map((n,i)=>`<div class="row seat"><input type="text" id="n${i}" value="${esc(n)}" placeholder="${esc(auto[i])}" maxlength="16" aria-label="Seat ${i+1} name. Blank plays as ${esc(auto[i])}"><button class="nkb" data-nk="${i}" aria-expanded="${nkOpen===i}" aria-label="Pick a name for seat ${i+1}">Names</button><button class="x" data-del="${i}" aria-label="Remove seat ${i+1}">×</button>${nkOpen===i?`<div class="nkpick" role="group" aria-label="Names for seat ${i+1}">${SEAT_NAMES.concat(PICK_NAMES).map(x=>`<button class="chip" data-nkp="${esc(x)}" ${typed.some((t,j)=>j!==i&&t===x.toLowerCase())?"disabled":""} aria-pressed="${typed[i]===x.toLowerCase()}">${esc(x)}</button>`).join("")}</div>`:""}</div>`).join("")})()}</div>
     <div class="row" style="margin-top:8px"><button class="btn small ghost" id="add" ${setup.names.length>=10?"disabled":""}>Add player</button><span class="note">3 to 10 players${m==="granny"?". First name is the judge.":""}</span></div>
   </div>
-  <div class="panel">${gsetRow(gsetSummary(true))}${gsetOpen?`<div class="gbody" id="gbody">
-  <h3>Mode</h3><div class="chips">
+  <div class="panel"><h2 style="margin-top:0">Mode</h2><div class="chips">
     ${[["yaad","Yaad Style","Selector rotates"],["clash","Sound Clash","Head to head, table votes"],["granny","Granny Rules","One judge, two teams"]].map(([k,t,s])=>`<button class="chip" data-mode="${k}" aria-pressed="${m===k}">${t}<small>${s}</small></button>`).join("")}
-  </div>
+  </div></div>
+  <div class="panel">${gsetRow(gsetSummary(true))}${gsetOpen?`<div class="gbody" id="gbody">
   ${heatHand()}
   <h3>Rounds</h3><div class="stepper"><button class="chip" data-rstep="-1" aria-label="Fewer rounds">−</button><b id="rcount" aria-live="polite">${Math.min(setup.rounds,oneMax())}</b><button class="chip" data-rstep="1" aria-label="More rounds">+</button></div><p class="note" style="margin:6px 0 0">Up to ${oneMax()} rounds for ${Math.max(3,setup.names.length)} players before any card comes back.</p>
   <h3>Clock</h3><div class="chips"><button class="chip" data-timer aria-pressed="${setup.timer!==false}">${setup.timer!==false?"60 seconds a turn":"Clock off"}<small>${setup.timer!==false?"90 to write a card · from round 2":"No time limit"}</small></button></div>
@@ -749,7 +749,7 @@ function vSetup(){
 }
 /* Game settings: one row with the current picks; tap to open the choices. */
 let gsetOpen=false;
-function gsetSummary(one){const p=[];if(one)p.push({yaad:"Yaad Style",clash:"Sound Clash",granny:"Granny Rules"}[setup.mode]||"Yaad Style");
+function gsetSummary(one){const p=[];
   p.push(setup.heat==="dark"?"After Dark only":"Full deck",setup.hand+" cards");
   if(one){const r=Math.min(setup.rounds,oneMax());p.push(r+(r===1?" round":" rounds"),setup.timer!==false?"60s clock":"no clock")}
   if(!sfxOn())p.push("effects off");return p.join(", ")}
