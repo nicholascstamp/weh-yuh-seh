@@ -1360,7 +1360,7 @@ const sndIcon=st=>{const sp='<path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"
   return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${sp}${body}</svg>`};
 const sndSwitch=(attr,on,name,sub)=>`<button class="sw" role="switch" ${attr} aria-checked="${on}"><span>${name}<small>${sub}</small></span><i class="knob" aria-hidden="true"></i></button>`;
 const soundBtn=()=>{const st=sndState();return `<span class="sndwrap"><button class="mute sndbtn snd-${st}" data-sndmenu aria-haspopup="true" aria-expanded="${sndOpen}" aria-label="${SND_LABEL[st]}">${sndIcon(st)}</button><div class="sndpop" role="group" aria-label="Sound settings" ${sndOpen?"":"hidden"}>
-${sndSwitch("data-mtog",musEff(),"Music","Lobby riddim")}${sndSwitch("data-sfx",fxEff(),"Effects","Horns, siren, pull up, cards")}
+${sndSwitch("data-mtog",musEff(),"Music","Lobby beat, day or night")}${sndSwitch("data-sfx",fxEff(),"Effects","Horns, siren, pull up, cards")}
 <button class="alloff" data-alloff>${st==="off"?"Turn sound on":"All off"}</button></div></span>`};
 // flip one switch; if everything was muted, coming back turns on only the one you tapped
 const sndFlip=(key,on)=>{if(muted()){store.set('wys-mute',false);store.set('wys-lobbymusic',key==='wys-lobbymusic');store.set('wys-sfx',key==='wys-sfx')}else store.set(key,!on())};
@@ -1392,12 +1392,12 @@ function ac(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)r
 const fx=()=>muted()||!sfxOn()?null:ac();
 /* Real sound-system sounds (Dec 5): recordings in snd/, each one free for commercial use (sources and licenses in snd/CREDITS.md).
    Voice clips (voice-*.mp3) are optional: drop a family recording in snd/ with that name and it plays; missing files are skipped. */
-const SND_FILES={siren:"snd/siren.mp3",horn:"snd/horn.mp3",rewind:"snd/rewind.mp3",riddim:"snd/riddim.mp3","voice-laugh":"snd/voice-laugh.mp3","voice-laughbig":"snd/voice-laughbig.mp3",
+const SND_FILES={"lobby-day":"snd/lobby-day.mp3","lobby-night":"snd/lobby-night.mp3",siren:"snd/siren.mp3",horn:"snd/horn.mp3",rewind:"snd/rewind.mp3",riddim:"snd/riddim.mp3","voice-laugh":"snd/voice-laugh.mp3","voice-laughbig":"snd/voice-laughbig.mp3",
   "voice-pullup":"snd/voice-pullup.mp3","voice-midead":"snd/voice-midead.mp3","voice-wheel":"snd/voice-wheel.mp3"};
 const SND={};let SND_REQ=false,DUBIN=null;
 function sndLoad(){if(SND_REQ||!AC||typeof fetch!=="function")return;SND_REQ=true;const a=AC;
   Object.entries(SND_FILES).forEach(([k,u])=>{fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SND[k]=buf;
-    if(k==="riddim"&&MUS_RUN&&!MUS_RUN.file){lobbyLoopStop();syncLobbyMusic()}}).catch(()=>{})})}
+    if((k==="riddim"||k===lobbyPick())&&MUS_RUN&&MUS_RUN.k!==lobbyPick()&&(!MUS_RUN.file||MUS_RUN.k==="riddim")){lobbyLoopStop();syncLobbyMusic()}}).catch(()=>{})})}
 // play a recording: o={t,gain,rate,off,dur,dub,to}; false when it isn't loaded (the caller then plays the old sound)
 function play(k,o){o=o||{};const a=fx(),b=SND[k];if(!a||!b)return false;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.gain==null?1:o.gain;
   s.connect(g);g.connect(o.to||MB);if(o.dub&&DUBIN)g.connect(DUBIN);const t0=a.currentTime+(o.t||0);if(o.dur){s.start(t0,o.off||0,o.dur);g.gain.setValueAtTime(g.gain.value,t0+Math.max(.01,o.dur-.06));g.gain.linearRampToValueAtTime(0,t0+o.dur)}else s.start(t0,o.off||0);return true}catch(e){return false}}
@@ -1486,10 +1486,16 @@ function riddimBar(a,to,t,k,b){const at=x=>Math.max(0,t+x-a.currentTime);
     tone(a,{t:at(x*b),f,type:"triangle",dur:b*.45,pk:.5,att:.01,to});tone(a,{t:at(x*b),f:f*2,type:"sawtooth",dur:b*.4,pk:.12,lp:900,att:.01,to})});
 }
 const RIDDIM_LOOP=[0,20.5714]; // loop points in seconds, set from the file (0,0 = the whole file)
+const LOBBY_LEN={"lobby-day":5.0,"lobby-night":8.972};
+const loopPts=(k,b)=>{if(k==="riddim")return RIDDIM_LOOP;const L=LOBBY_LEN[k];if(!L||!b)return [0,0];let lead=0;
+  try{const c=b.getChannelData(0),m=Math.min(c.length,Math.floor(b.sampleRate*.08));for(let i=0;i<m;i++)if(Math.abs(c[i])>.004){lead=i/b.sampleRate;break}}catch(e){}
+  return lead+L<=b.duration+.002?[lead,Math.min(b.duration,lead+L)]:[0,0]};
+const lobbyPick=(d)=>((d||new Date()).getHours()<18?"lobby-day":"lobby-night");
 function lobbyLoopStart(){if(MUS_RUN)return;const a=ac();if(!a)return;
   const run=a.createGain();run.gain.setValueAtTime(0,a.currentTime);run.gain.linearRampToValueAtTime(1,a.currentTime+3);run.connect(MUSB);
-  if(SND.riddim){try{const s=a.createBufferSource();s.buffer=SND.riddim;s.loop=true;if(RIDDIM_LOOP[1]>RIDDIM_LOOP[0]){s.loopStart=RIDDIM_LOOP[0];s.loopEnd=RIDDIM_LOOP[1]}
-    s.connect(run);s.start(a.currentTime+.05,RIDDIM_LOOP[0]);MUS_RUN={run,file:s,iv:0};return}catch(e){}}
+  const pk=lobbyPick(),lk=SND[pk]?pk:SND.riddim?"riddim":"";
+  if(lk){try{const s=a.createBufferSource();s.buffer=SND[lk];s.loop=true;const lp=loopPts(lk,SND[lk]);if(lp[1]>lp[0]){s.loopStart=lp[0];s.loopEnd=lp[1]}
+    s.connect(run);s.start(a.currentTime+.05,lp[0]);MUS_RUN={run,file:s,iv:0,k:lk};return}catch(e){}}
   const b=60/76,bar=4*b;let next=a.currentTime+.1,k=0;const Rn={run};
   const tick=()=>{if(MUS_RUN!==Rn)return;while(next<a.currentTime+.6){riddimBar(a,run,next,k,b);next+=bar;k++}};
   Rn.iv=setInterval(tick,200);MUS_RUN=Rn;tick()}
