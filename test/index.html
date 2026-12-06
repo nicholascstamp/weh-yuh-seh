@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Weh Yuh Seh? v8 preview (not live, auto-save off)</title>
-<!-- V8 PREVIEW COPY (not live), built by Duet Dec 5, 2026 on top of v3.2 (live e80dae0). Auto-save is OFF.
+<title>Weh Yuh Seh? v9 preview (not live, auto-save off)</title>
+<!-- V9 PREVIEW COPY (not live), built by Duet Dec 5, 2026 on top of v3.2 (live e80dae0). Auto-save is OFF.
      Hosted at weh-yuh-seh/test/. Adds: Fluffy card, Bun it weak-card taps, round clock (60/90 s from round 2),
      night recap share card, seat names for blank seats, one-gold winner card, and the Don't save fix
-     (every played line carries its own flag; text match ignores case, punctuation and a dropped a/an). -->
+     (every played line carries its own flag; text match ignores case, punctuation and a dropped a/an;
+     answers to a private question stay off the sheet; Copy notes use the flags across the whole game). -->
 <meta name="description" content="Weh Yuh Seh? The Jamaican party card game. Play on one phone or everyone’s phones.">
 <meta property="og:title" content="Weh Yuh Seh?">
 <meta property="og:description" content="The Jamaican party card game. Play on one phone or everyone’s phones.">
@@ -859,7 +860,7 @@ function onePick(i,quiet){
   const R=S.R;if(!R||R.win!=null&&S.screen==="won")return;
   buzz([12,40,20]);
   R.win=i;const w=R.subs[R.win];actor(w.p).score++;
-  S.written=S.written||[];R.subs.forEach((x,k)=>{const j=x.cards.indexOf(DUPPY);if(j>-1)S.written.push({k:"a",t:x.texts[j],full:plain(R.chat,x.texts),won:k===R.win,l:ui.crowd[k]?1:0,ns:!!x.ns})});
+  S.written=S.written||[];R.subs.forEach((x,k)=>{const j=x.cards.indexOf(DUPPY);if(j>-1)S.written.push({k:"a",t:x.texts[j],full:plain(R.chat,x.texts),won:k===R.win,l:ui.crowd[k]?1:0,ns:!!x.ns,qns:!!R.qns})});
   S.log.push({chat:R.chat,reply:w.cards.every(c=>c!==DUPPY)?w.texts.join(" / "):null,t:w.texts,crowd:Object.keys(ui.crowd).filter(k=>ui.crowd[k]).map(k=>R.subs[k].texts.join(" / ")),ct:Object.keys(ui.crowd).filter(k=>ui.crowd[k]).map(k=>R.subs[k].texts),ns:!!R.qns||!!w.ns,cns:Object.keys(ui.crowd).filter(k=>ui.crowd[k]).map(k=>!!R.qns||!!R.subs[k].ns)});
   S.lr=S.lr||{};S.bigs=S.bigs||[];R.subs.forEach((x,k)=>{if(ui.crowd[k]){S.lr[x.p]=(S.lr[x.p]|0)+1;S.bigs.push({p:x.p,t:plain(R.chat,x.texts),c:R.chat,x:x.texts,ns:!!R.qns||!!x.ns})}});
   R.again=!S.tie&&S.lastWinP===w.p&&S.lastWinR===S.round-1;S.lastWinP=w.p;S.lastWinR=S.round;
@@ -911,16 +912,16 @@ function standings(){
    from the moment it is played (rc.px: the finished private lines), so no line depends on the text match alone. */
 const nrm=t=>String(t==null?"":t).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[’'`]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 function nsMatch(rc){
-  const ws=(rc.wr||[]).filter(x=>x&&x.ns);
+  const all=(rc.wr||[]).concat(rc.nw||[]),ws=all.filter(x=>x&&x.ns);
   const as=[].concat(...ws.filter(x=>x.k==="a").map(x=>{const a=nrm(x.t);return [a,a.replace(/^an? /,"")]})).filter(a=>a.length>0);
   const qs=ws.filter(x=>x.k==="q").map(x=>new RegExp(String(x.t).split("___").map(p=>nrm(p).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join(".*?")));
   const px=new Set((rc.px||[]).map(nrm).filter(Boolean));
-  ws.forEach(x=>{if(x.full)px.add(nrm(x.full))});
+  all.forEach(x=>{if(x&&(x.ns||x.qns)&&x.full)px.add(nrm(x.full))});
   return t=>{const n=nrm(t);return px.has(n)||as.some(a=>n.includes(a))||qs.some(r=>r.test(n))};
 }
 function cleanRc(rc){
   const s=nsMatch(rc);
-  return Object.assign({},rc,{w:(rc.w||[]).filter(x=>!s(x)),l:(rc.l||[]).filter(([x])=>!s(x)),q:(rc.q||[]).filter(([x])=>!s(x)),n:(rc.n||[]).filter(([x])=>!s(x)),k:(rc.k||[]).filter(([x])=>!s(x)),wr:(rc.wr||[]).filter(x=>!x.ns),px:[]});
+  return Object.assign({},rc,{w:(rc.w||[]).filter(x=>!s(x)),l:(rc.l||[]).filter(([x])=>!s(x)),q:(rc.q||[]).filter(([x])=>!s(x)),n:(rc.n||[]).filter(([x])=>!s(x)),k:(rc.k||[]).filter(([x])=>!s(x)),wr:(rc.wr||[]).filter(x=>!x.ns&&!x.qns),nw:[],px:[]});
 }
 // Auto-save: at game end, one row per card goes to Nick's Google Form, which feeds the results Sheet. No player names.
 /* IPHONE PREVIEW COPY: auto-save is OFF in this copy. SAVE.url is empty, so game-end rows
@@ -942,7 +943,7 @@ function saveRows(rc,meta){
   (rc.n||[]).forEach(([t,n])=>add(t,"answer","liked in hand").laughs+=n);
   // Bun it: one row per flag (status "weak card", wins and laughs 0), so a card's flags are a count of its rows
   (rc.k||[]).forEach(([t,type,n])=>{for(let i=0;i<Math.min(n|0,20);i++)rows.push(Object.assign({card_text:t,card_type:type,status:"weak card",wins:0,laughs:0},base))});
-  (rc.wr||[]).filter(x=>!x.ns).forEach(x=>{const r=add(x.k==="q"?x.t:(x.full||x.t),"written",x.k==="q"?"written question":"written answer");if(x.won)r.wins++;r.laughs+=x.l|0});
+  (rc.wr||[]).filter(x=>!x.ns&&!x.qns).forEach(x=>{const r=add(x.k==="q"?x.t:(x.full||x.t),"written",x.k==="q"?"written question":"written answer");if(x.won)r.wins++;r.laughs+=x.l|0});
   return rows;
 }
 function setSaveMsg(t){saveMsg=t;const n=document.getElementById("saved");if(n)n.textContent=t}
@@ -976,7 +977,8 @@ function oneRecap(){
   const k=Object.values(S.bun||{}).map(e=>[e.t,e.y,1]);
   const px=[].concat(...S.log.map(l=>[l.ns?plain(l.chat,l.t||[l.reply||"(written)"]):null].concat((l.ct||[]).map((t,j)=>(l.cns||[])[j]?plain(l.chat,t):null)))).filter(Boolean);
   (S.bigs||[]).forEach(b=>{if(b.ns)px.push(b.t)});
-  return {w:won,l:laughs.map(x=>[x,1]),n:never,q,wr:(S.written||[]).slice(-40),k,px};
+  (S.written||[]).forEach(x=>{if(x&&(x.ns||x.qns)&&x.full)px.push(x.full)});
+  return {w:won,l:laughs.map(x=>[x,1]),n:never,q,wr:(S.written||[]).slice(-40),nw:(S.written||[]).filter(x=>x&&(x.ns||x.qns)),k,px};
 }
 function recapHTML(rc,onePhone){
   const sec=(title,empty,rows)=>`<h2>${title} · ${rows.length}</h2>${rows.length?`<div class="list">${rows.join("")}</div>`:`<p class="note">${empty}</p>`}`;
@@ -985,7 +987,7 @@ function recapHTML(rc,onePhone){
   ${sec("Question laughs","Nobody laughed at a question.",(rc.q||[]).map(([x,n])=>`<div class="mini c">${esc(x)}<small>${n} ${n===1?"laugh":"laughs"}</small></div>`))}
   ${sec("Liked but never played","No hand likes left over.",rc.n.map(([x,n])=>`<div class="mini">${esc(x)}<small>${n} ${n===1?"person":"people"} tapped 😂</small></div>`))}
   ${sec("Bunned (weak cards)","Nobody bunned a card.",(rc.k||[]).map(([x,y,n])=>`<div class="mini ${y==="question"?"c":""}">${esc(x)}<small>${n} 👎</small></div>`))}
-  ${sec("Written tonight","Nobody wrote a card this game.",(rc.wr||[]).map(x=>`<div class="mini ${x.k==="q"?"c":""}">${esc(x.k==="q"?x.t:(x.full||x.t))}<small>${x.k==="q"?"Question":"Answer"}${x.won?" · won ✓":""}${x.l?` · ${x.l} 😂`:""}${x.ns?" · not saved":""}</small></div>`))}</div>`;
+  ${sec("Written tonight","Nobody wrote a card this game.",(rc.wr||[]).map(x=>`<div class="mini ${x.k==="q"?"c":""}">${esc(x.k==="q"?x.t:(x.full||x.t))}<small>${x.k==="q"?"Question":"Answer"}${x.won?" · won ✓":""}${x.l?` · ${x.l} 😂`:""}${x.ns||x.qns?" · not saved":""}</small></div>`))}</div>`;
 }
 function recapLines(rc){
   rc=cleanRc(rc);
@@ -1109,11 +1111,17 @@ function bind(){
     on("rematch",()=>{flushSave();clearLaughs();ui={sel:[],swap:false,duppy:"",rev:0,crowd:{}};newGame()});
     on("tie",()=>{cancelSave();S.saved=false;const hi=Math.max(...S.players.map(p=>p.score));S.tie=S.players.map((p,i)=>p.score===hi?i:-1).filter(i=>i>-1);startRound()});
     on("copy",()=>{
-      const lines=["Weh Yuh Seh? game notes","Mode: "+({yaad:"Yaad Style",clash:"Sound Clash",granny:"Granny Rules"}[S.mode])+", heat "+({family:"Full deck, including After Dark",mixed:"Full deck, including After Dark",dark:"After Dark only"}[S.heat||"mixed"])+", hand "+S.hand+", "+S.log.length+" rounds","Replies read aloud: "+(S.read?`${S.read.clean} clean, ${S.read.cheeky} cheeky, ${S.read.raw} raw, ${S.read.own} written`:"none"),"","Winners:"].concat(S.log.map(l=>"- "+fillWith(l.chat,(k,before)=>"[ "+(l.reply==null?"Duppy":adj(before,(l.t&&l.t[k])||l.reply))+" ]")+(l.crowd.length?"  (table laughed: "+l.crowd.join("; ")+")":"")),recapLines(oneRecap()),["","Big up / bun it so far:"],Object.entries(fb).filter(([k,v])=>v.up||v.bun).map(([k,v])=>"- ["+tier(k)+"] "+k+": "+v.up+" up, "+v.bun+" bun"));
-      const sec=nsMatch(oneRecap()),txt=lines.filter(l=>!sec(l)).join("\n"),out=document.getElementById("copied");
+      const txt=oneNotes(),out=document.getElementById("copied");
       navigator.clipboard.writeText(txt).then(()=>{out.textContent="Copied. Paste it to Nick."}).catch(()=>{out.textContent="Copy didn't work here. Take a screenshot of this screen instead."});
     });
   }
+}
+/* Dec 5 fix (dot): Copy notes leave out every line flagged Don't save when it was played (l.ns, l.cns),
+   then also drop anything matching a private card from the whole game, not only the last 40 written cards. */
+function oneNotes(){
+      const rc=oneRecap();
+      const lines=["Weh Yuh Seh? game notes","Mode: "+({yaad:"Yaad Style",clash:"Sound Clash",granny:"Granny Rules"}[S.mode])+", heat "+({family:"Full deck, including After Dark",mixed:"Full deck, including After Dark",dark:"After Dark only"}[S.heat||"mixed"])+", hand "+S.hand+", "+S.log.length+" rounds","Replies read aloud: "+(S.read?`${S.read.clean} clean, ${S.read.cheeky} cheeky, ${S.read.raw} raw, ${S.read.own} written`:"none"),"","Winners:"].concat(S.log.filter(l=>!l.ns).map(l=>{const cr=(l.crowd||[]).filter((_,j)=>!(l.cns||[])[j]);return "- "+fillWith(l.chat,(k,before)=>"[ "+(l.reply==null?"Duppy":adj(before,(l.t&&l.t[k])||l.reply))+" ]")+(cr.length?"  (table laughed: "+cr.join("; ")+")":"")}),recapLines(rc),["","Big up / bun it so far:"],Object.entries(fb).filter(([k,v])=>v.up||v.bun).map(([k,v])=>"- ["+tier(k)+"] "+k+": "+v.up+" up, "+v.bun+" bun"));
+      const sec=nsMatch(rc);return lines.filter(l=>!sec(l)).join("\n");
 }
 function alertNote(t){let n=document.getElementById("warn");if(!n){app.querySelector(".bar").insertAdjacentHTML("beforebegin",'<p class="note" id="warn" role="alert"></p>');n=document.getElementById("warn")}n.textContent=t}
 
@@ -1718,6 +1726,8 @@ function hLike(pid,lk){
   if(ch)hostSave();
   return ch;
 }
+/* Dec 5 fix (dot): phone-play Copy notes, built from each line's own Don't save flag first. */
+function hNotes(){const rc=hRecap(),sec=nsMatch(rc);const r=H.read;const txt=["Weh Yuh Seh? game notes (phone play)","Heat "+({family:"Full deck, including After Dark",mixed:"Full deck, including After Dark",dark:"After Dark only"}[H.heat])+", "+H.players.length+" players, "+H.log.length+" rounds","Replies read aloud: "+`${r.clean} clean, ${r.cheeky} cheeky, ${r.raw} raw, ${r.own} written`,"","Winners:"].concat(H.log.filter(l=>!l.ns).map(l=>"- "+fillWith(l.chat,(k,before)=>"[ "+(l.reply==null?"Duppy":adj(before,(l.t&&l.t[k])||l.reply))+" ]")),recapLines(rc)).filter(l=>!sec(l)).join("\n");return txt;}
 function hRecap(){
   if(!H.fbh)hFbReset();
   const w=(H.log||[]).slice(-40).map(l=>plain(l.chat,l.t||[l.reply||"(written)"]));
@@ -1726,14 +1736,14 @@ function hRecap(){
   l.sort((a,b)=>b[1]-a[1]);
   const cnt={};Object.values(H.fbh).forEach(h=>h.forEach(i=>{if(!H.played.includes(i))cnt[i]=(cnt[i]|0)+1}));
   const n=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,40).map(([i,k])=>[RP[i],k]);
-  const wr=(H.wr||[]).slice(-40).map(x=>{if(x.k!=="a")return x;let c=0;Object.values((H.fbl||{})[x.r]||{}).forEach(g=>{if(g.includes(x.i))c++});return {k:"a",t:x.t,full:x.full,won:x.won,l:c,ns:!!x.ns}});
+  const wr=(H.wr||[]).slice(-40).map(x=>{if(x.k!=="a")return x;let c=0;Object.values((H.fbl||{})[x.r]||{}).forEach(g=>{if(g.includes(x.i))c++});return {k:"a",t:x.t,full:x.full,won:x.won,l:c,ns:!!x.ns,qns:!!x.qns}});
   const q=Object.values(H.fbq||{}).filter(e=>e&&e.p&&e.p.length).map(e=>[e.q,e.p.length]).sort((a,b)=>b[1]-a[1]);
   const kc={};Object.values(H.fbk||{}).forEach(a=>(a||[]).forEach(x=>kc[x]=(kc[x]|0)+1));
   const k=Object.entries(kc).sort((a,b)=>b[1]-a[1]).map(([x,m])=>x[0]==="c"?[CH[+x.slice(1)],"question",m]:[RP[+x.slice(1)],"answer",m]).filter(e=>e[0]);
   const px=[];(H.log||[]).forEach(e=>{if(e.ns)px.push(plain(e.chat,e.t||[e.reply||"(written)"]))});
   Object.keys(H.fbn||{}).forEach(r=>(H.fbn[r]||[]).forEach((f,i)=>{if(f&&(H.fbt[r]||[])[i])px.push(H.fbt[r][i])}));
-  (H.wr||[]).forEach(x=>{if(x.ns&&x.full)px.push(x.full)});if(H.big&&H.big.ns&&H.big.t)px.push(H.big.t);
-  return {w,l:l.slice(0,40),n,wr,q,k,px:px.slice(-120)};
+  (H.wr||[]).forEach(x=>{if((x.ns||x.qns)&&x.full)px.push(x.full)});if(H.big&&H.big.ns&&H.big.t)px.push(H.big.t);
+  return {w,l:l.slice(0,40),n,wr,nw:(H.wr||[]).filter(x=>x&&(x.ns||x.qns)),q,k,px};
 }
 function hCrowd(){
   const g=(H.fbl||{})[H.round]||{};const cnt=(H.order||[]).map(()=>0);
@@ -1818,7 +1828,7 @@ function hWin(i){
   if(H.phase!=="judge"||!(i>=0&&i<H.order.length))return;
   H.win=i;const s=H.subs[H.order[i]];const p=H.players.find(x=>x.pid===s.pid);if(p)p.score++;
   hCrowdPick();H.again=H.lastWp===s.pid&&H.lastR===H.round-1;H.lastWp=s.pid;H.lastR=H.round;
-  H.wr=H.wr||[];H.order.forEach((si,k)=>{const x=H.subs[si];if(x.cards.includes(-1))H.wr.push({k:"a",t:x.own,full:plain(HQ(),x.cards.map(c=>rtext(c,x.own))),won:k===i,r:H.round,i:k,ns:!!x.ns})});
+  H.wr=H.wr||[];H.order.forEach((si,k)=>{const x=H.subs[si];if(x.cards.includes(-1))H.wr.push({k:"a",t:x.own,full:plain(HQ(),x.cards.map(c=>rtext(c,x.own))),won:k===i,r:H.round,i:k,ns:!!x.ns,qns:hQns()})});
   H.log.push({chat:HQ(),reply:s.cards.includes(-1)?null:s.cards.map(c=>RP[c]).join(" / "),t:s.cards.map(c=>rtext(c,s.own)),ns:hQns()||!!s.ns});
   H.phase="won";send();
 }
@@ -2104,7 +2114,8 @@ function bindM(){
     on("hstart",()=>{buzz(10);hStart()});app.querySelectorAll("[data-htimer]").forEach(b=>b.onclick=()=>{H.timer=H.timer===false;setup.timer=H.timer;store.set('cg-setup',setup);send()});app.querySelectorAll("[data-hround]").forEach(b=>b.onclick=()=>{H.rounds=Math.min(phoneMax(),Math.max(1,Math.min(H.rounds||10,phoneMax())+(+b.dataset.hround)));setup.rounds=H.rounds;store.set('cg-setup',setup);send()});on("hcallset",()=>{const el=document.getElementById("hcall");const v=el?el.value.trim():"";const u=callOK(v);M.callDraft=null;if(v&&!u){M.callDraft=v;const n=document.getElementById("hcallnote");if(n)n.textContent="That link won\u2019t work here. Use a WhatsApp, FaceTime, Google Meet or Zoom call link that starts with https.";return}H.call=u;send()});on("hcallclear",()=>{H.call=null;send()});{const el=document.getElementById("hcall");if(el)el.oninput=()=>{M.callDraft=el.value};}on("hcard",hNewCard);on("hgo",hJudge);on("hnext",hNext);
     on("hagain",()=>{flushSave();clearLaughs();hFbReset();H.players.forEach(p=>{p.score=0;p.pull=1});if(H.players.length>=3)hStart();else{H.phase="lobby";send()}});
     app.querySelectorAll("[data-kick]").forEach(b=>b.onclick=()=>hostKick(b.dataset.kick));
-    on("hcopy",()=>{const r=H.read;const txt=["Weh Yuh Seh? game notes (phone play)","Heat "+({family:"Full deck, including After Dark",mixed:"Full deck, including After Dark",dark:"After Dark only"}[H.heat])+", "+H.players.length+" players, "+H.log.length+" rounds","Replies read aloud: "+`${r.clean} clean, ${r.cheeky} cheeky, ${r.raw} raw, ${r.own} written`,"","Winners:"].concat(H.log.map(l=>"- "+fillWith(l.chat,(k,before)=>"[ "+(l.reply==null?"Duppy":adj(before,(l.t&&l.t[k])||l.reply))+" ]")),recapLines(hRecap())).filter((l,_,a,sec=nsMatch(hRecap()))=>!sec(l)).join("\n");const out=document.getElementById("copied");navigator.clipboard.writeText(txt).then(()=>{out.textContent="Copied."}).catch(()=>{out.textContent="Copy didn't work here. Take a screenshot instead."})});
+    on("hcopy",()=>{const txt=hNotes();const out=document.getElementById("copied");navigator.clipboard.writeText(txt).then(()=>{out.textContent="Copied."}).catch(()=>{out.textContent="Copy didn't work here. Take a screenshot instead."})});
+
   }
   if(d.ph==="write"){
     const t=document.getElementById("mwq");
