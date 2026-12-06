@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Weh Yuh Seh? v6 preview (not live, auto-save off)</title>
-<!-- V6 PREVIEW COPY (not live), built by Duet Dec 5, 2026 on top of v3.2 (live e80dae0). Auto-save is OFF.
-     Hosted at big-up/test/. Adds: the "Fluffy small up yuhself" Reply card (Clean), Bun it weak-card taps on the
-     round winner screen (saved as "weak card" rows), and a round clock (60 seconds, 90 to write a card, from round 2). -->
+<title>Weh Yuh Seh? v7 preview (not live, auto-save off)</title>
+<!-- V7 PREVIEW COPY (not live), built by Duet Dec 5, 2026 on top of v3.2 (live e80dae0). Auto-save is OFF.
+     Hosted at weh-yuh-seh/test/. Adds: Fluffy card, Bun it weak-card taps, round clock (60/90 s from round 2),
+     night recap share card (no names, no link, never a Don't save card), seat names for blank seats, one-gold winner card. -->
 <meta name="description" content="Weh Yuh Seh? The Jamaican party card game. Play on one phone or everyone’s phones.">
 <meta property="og:title" content="Weh Yuh Seh?">
 <meta property="og:description" content="The Jamaican party card game. Play on one phone or everyone’s phones.">
@@ -456,6 +456,20 @@ body.shake #app,body.shake .lw{animation:bigshake .55s cubic-bezier(.36,.07,.19,
 .wk.c{border-style:dashed}
 .wk[aria-pressed=true]{background:#e03131;border-color:#e03131;color:#fff}
 .wk[aria-pressed=true] .wki{opacity:1}
+
+/* Dec 5 night: one gold for the winner card text and border (Nick: too many colours). Dark card, gold words, gold edge. */
+.card.win,.card.win.flood{background:var(--ink);color:var(--gold);border:5px solid var(--gold);box-shadow:0 0 0 3px var(--ink),0 0 34px rgba(254,209,0,.35),0 14px 30px rgba(0,0,0,.45);animation:wglow .9s .1s ease-out both}
+.card.win b.fill{background:none;color:var(--gold);padding:0;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:4px}
+.card.win .tag{color:var(--gold);opacity:1}
+@keyframes wglow{from{box-shadow:0 0 0 3px var(--ink),0 0 0 rgba(254,209,0,0),0 14px 30px rgba(0,0,0,.45)}}
+@media (prefers-reduced-motion: reduce){.card.win,.card.win.flood{animation:none}}
+.seat{flex-wrap:wrap!important}
+.seat input{flex:1 1 0;min-width:0}
+.nkb{min-height:46px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit;font:700 14px/1 inherit;padding:0 12px;cursor:pointer;white-space:nowrap}
+.nkb[aria-expanded=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.nkpick{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 2px}
+.nkpick .chip{min-height:40px;padding:6px 11px;font-size:14px}
+.recapshare{text-align:center;margin:14px 0 4px}
 </style>
 </head>
 <body data-scene="dh">
@@ -540,7 +554,7 @@ function maxRounds(heat,mode,P,hand,phone){
   let r=0;while(r<C){const n=r+1;if(start+plays*(n+Math.min(n,k))+2*Math.min(n,e)>R)break;r=n}
   return Math.max(1,r);
 }
-const oneMax=()=>maxRounds(setup.heat,setup.mode,Math.max(3,setup.names.filter(x=>x.trim()).length),setup.hand,false);
+const oneMax=()=>maxRounds(setup.heat,setup.mode,Math.max(3,setup.names.length),setup.hand,false);
 const KEEP = /^(Granny|Grandma|Grandpa|Mummy|Uncle|Auntie|Excelsior|Vicks|CXC|JPS|Jonkanoo|Champs|Washington|PriceSmart|Western|Beres|Shelly|Norman|Half Way|"|Mi |Yuh)/;
 const PROPER = /^(Beenie|Bob|Boston|Bounty|Calabar|Chronixx|Clarks|Coronation|Devon|Elephant Man|Emancipendence|Hellshire|Ity|Lady Saw|Leon|Mandela|Ninja Man|Pocket Rocket|Portmore|Sean Paul|Shenseea|Sting|Sumfest|Usain|Wray|Christmas|Friday|Saturday|Sunday|National|Spice|Shaggy|Koffee|Masicka|Grace Jones|Toni-Ann|Merlene|Ding Dong|Bolt|Negril|Kingston|Miss Lou|Holy Ghost|God|Jesus|Mandem)\b/;
 const fit = (t,start) => start||KEEP.test(t)||PROPER.test(t)||/^\S[A-Z]/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
@@ -625,7 +639,16 @@ const chatHTML = c => esc(c).replace(/___/g,'<span class="blank"></span>');
 const app = document.getElementById('app');
 let lastScr=null;
 const buzz = ms => {try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate?.(ms)}catch(e){}};
-const saved = store.get('cg-setup',{names:["Nick","Shann","Marlon","Kemar"],mode:"yaad",hand:7,laps:2});
+const saved = store.get('cg-setup',{names:["","",""],mode:"yaad",hand:7,laps:2});
+/* Seat names (Dec 5, Nick's call, dot's order): a seat left blank plays under the next free name below.
+   Brownin, Matey and Maama Man are there to pick, never handed to a blank seat. A typed name always wins.
+   Phones that still carry the old generic default list (nobody chose it) start with blank seats. */
+const SEAT_NAMES=["Fren","Neighbour","Mas Joe","Money Man","Big Man","Stranger"],PICK_NAMES=["Brownin","Matey","Maama Man"];
+if(Array.isArray(saved.names)&&[["Nick","Shann","Marlon","Kemar"],["Nick","Shann","Marlon"]].some(d=>d.join("|")===saved.names.join("|")))saved.names=["","",""];
+function seatNames(names){const typed=new Set(names.map(n=>String(n||"").trim().toLowerCase()).filter(Boolean));
+  const pool=SEAT_NAMES.filter(n=>!typed.has(n.toLowerCase()));let k=0;
+  return names.map((n,i)=>String(n||"").trim()||(k<pool.length?pool[k++]:"Player "+(i+1)))}
+let nkOpen=-1;
 let S = null;
 let setup = Object.assign({names:[],mode:"yaad",hand:7,laps:2,rounds:10,heat:"mixed",play:"one",me:"",timer:true},saved);
 if(setup.heat==="family"||!HEAT[setup.heat])setup.heat="mixed";
@@ -634,7 +657,7 @@ let ui = {sel:[],swap:false,duppy:"",rev:0,crowd:{}};
 const fb = store.get('cg-feedback',{});
 
 function newGame(){
-  const names = setup.names.map(n=>n.trim()).filter(Boolean);
+  const names = seatNames(setup.names);
   const replyDeck = freshFirst(shuffle(HEAT[setup.heat].reply.concat(duppies())),"r",x=>x);
   S = {heat:setup.heat,mode:setup.mode,hand:setup.hand,laps:setup.laps,players:names.map(n=>({name:n,score:0,pull:1})),chat:freshFirst(shuffle(HEAT[setup.heat].chat),"c",x=>x),reply:replyDeck,round:0,log:[],teams:null,queue:null,judge:0,screen:"round",tie:null,scene:sceneFor(new Date().getHours()),timer:setup.timer!==false};
   if(S.mode==="granny"){
@@ -702,7 +725,8 @@ function vSetup(){
   <div class="panel"><div class="row"><span style="font-weight:700;min-width:6.5em">Sound</span><div class="chips"><button class="chip" data-music aria-pressed="${lobbyMusicOn()}">Music ${lobbyMusicOn()?"on":"off"}<small>Lobby riddim</small></button><button class="chip" data-sfx aria-pressed="${sfxOn()}">Effects ${sfxOn()?"on":"off"}<small>Cards, laughs, wins</small></button></div></div></div>
   ${setup.play==="many"?vManySetup():`<p class="muted">${HEAT[setup.heat].chat.length} Chat cards, ${HEAT[setup.heat].reply.length+(setup.heat==="family"?0:5)} Reply cards in this deck.</p>
   <div class="panel"><h2 style="margin-top:0">Who's playing</h2>
-    <div class="names">${setup.names.map((n,i)=>`<div class="row"><input type="text" id="n${i}" value="${esc(n)}" placeholder="Name" maxlength="16" aria-label="Player ${i+1}"><button class="x" data-del="${i}" aria-label="Remove">×</button></div>`).join("")}</div>
+    <p class="note" style="margin:-4px 0 8px">Type a name, or leave it blank and play as the name shown. Tap Names to pick one.</p>
+    <div class="names">${(()=>{const auto=seatNames(setup.names);const typed=setup.names.map(x=>String(x||"").trim().toLowerCase());return setup.names.map((n,i)=>`<div class="row seat"><input type="text" id="n${i}" value="${esc(n)}" placeholder="${esc(auto[i])}" maxlength="16" aria-label="Seat ${i+1} name. Blank plays as ${esc(auto[i])}"><button class="nkb" data-nk="${i}" aria-expanded="${nkOpen===i}" aria-label="Pick a name for seat ${i+1}">Names</button><button class="x" data-del="${i}" aria-label="Remove seat ${i+1}">×</button>${nkOpen===i?`<div class="nkpick" role="group" aria-label="Names for seat ${i+1}">${SEAT_NAMES.concat(PICK_NAMES).map(x=>`<button class="chip" data-nkp="${esc(x)}" ${typed.some((t,j)=>j!==i&&t===x.toLowerCase())?"disabled":""} aria-pressed="${typed[i]===x.toLowerCase()}">${esc(x)}</button>`).join("")}</div>`:""}</div>`).join("")})()}</div>
     <div class="row" style="margin-top:8px"><button class="btn small ghost" id="add" ${setup.names.length>=10?"disabled":""}>Add player</button><span class="note">3 to 10 players${m==="granny"?". First name is the judge.":""}</span></div>
   </div>
   <div class="panel"><h2 style="margin-top:0">Mode</h2><div class="chips">
@@ -710,7 +734,7 @@ function vSetup(){
   </div></div>
   <div class="panel"><h2 style="margin-top:0">Heat</h2><div class="chips">${[["mixed","Full deck","Including After Dark"],["dark","After Dark only","Cheeky and raw"]].map(([k,t,s])=>`<button class="chip" data-heat="${k}" aria-pressed="${setup.heat===k}">${t}<small>${s}</small></button>`).join("")}</div></div>
   <div class="panel"><div class="row"><span style="font-weight:700;min-width:6.5em">Hand size</span><div class="chips">${[5,7].map(n=>`<button class="chip" data-hand="${n}" aria-pressed="${setup.hand===n}">${n} cards</button>`).join("")}</div></div>
-  <div class="row" style="margin-top:10px"><span style="font-weight:700;min-width:6.5em">Rounds</span><div class="stepper"><button class="chip" data-rstep="-1" aria-label="Fewer rounds">−</button><b id="rcount" aria-live="polite">${Math.min(setup.rounds,oneMax())}</b><button class="chip" data-rstep="1" aria-label="More rounds">+</button></div></div><p class="note" style="margin:6px 0 0">Up to ${oneMax()} rounds for ${Math.max(3,setup.names.filter(x=>x.trim()).length)} players before any card comes back.</p>
+  <div class="row" style="margin-top:10px"><span style="font-weight:700;min-width:6.5em">Rounds</span><div class="stepper"><button class="chip" data-rstep="-1" aria-label="Fewer rounds">−</button><b id="rcount" aria-live="polite">${Math.min(setup.rounds,oneMax())}</b><button class="chip" data-rstep="1" aria-label="More rounds">+</button></div></div><p class="note" style="margin:6px 0 0">Up to ${oneMax()} rounds for ${Math.max(3,setup.names.length)} players before any card comes back.</p>
   <div class="row" style="margin-top:10px"><span style="font-weight:700;min-width:6.5em">Clock</span><div class="chips"><button class="chip" data-timer aria-pressed="${setup.timer!==false}">${setup.timer!==false?"60 seconds a turn":"Clock off"}<small>${setup.timer!==false?"90 to write a card · from round 2":"No time limit"}</small></button></div></div></div>
   <div class="bar"><button class="btn ghost small" id="rules">How to play</button><button class="btn" id="go">Deal</button></div>`}`;
 }
@@ -868,6 +892,12 @@ function oneReplay(){
   const big=(S.bigs||[]).filter(b=>tops.includes(b.p)).pop();if(!big)return "";
   return `<div class="award biglaugh"><div class="aw-h">Biggest laugh of the night</div><div class="card reply replay"><span class="atext">${esc(big.t)}</span><span class="midead in">MI DEAD!</span></div><p class="note">By ${esc(actor(big.p).name)}.</p>${shareBtn(big.c?{chat:big.c,texts:big.x}:{full:big.t},"Biggest laugh of the night",!!big.ns||nsHit(S.written,[big.t,big.c].concat(big.x||[])))}</div>`;
 }
+function oneRecapItem(){
+  const lr=S.lr||{};const hi=Math.max(0,...Object.values(lr));let big=null;
+  if(hi){const tops=Object.keys(lr).filter(k=>(lr[k]|0)===hi).map(Number);const b=(S.bigs||[]).filter(x=>tops.includes(x.p)).pop();
+    if(b)big={t:b.t,ns:!!b.ns||nsHit(S.written,[b.t,b.c].concat(b.x||[]))}}
+  return recapItem(oneRecap(),big,(S.players||[]).length,(S.log||[]).length);
+}
 function standings(){
   const list = (S.mode==="granny"?S.teams:S.players).slice().sort((a,b)=>b.score-a.score);
   const hi = list[0].score;
@@ -962,6 +992,7 @@ function vEnd(){
   ${canTie?'<p class="muted" style="margin-top:12px">Tied at the top. Settle it with one fresh card.</p>':""}
   ${oneAward()}
   ${oneReplay()}
+  ${recapShare(oneRecapItem())}
   <h2>Tonight’s cards</h2>${recapHTML(oneRecap(),true)}
   <p class="note" id="saved" role="status" style="margin-top:10px">${esc(saveMsg)}</p><p class="note" id="copied" style="margin-top:10px"></p>
   <div class="bar">${canTie?'<button class="btn" id="tie">Tiebreak</button>':""}<button class="btn ghost small" id="copy">Copy notes</button><button class="btn ghost small" id="again">New game</button><button class="btn ${canTie?"ghost small":""}" id="rematch">Rematch</button></div>`;
@@ -971,8 +1002,10 @@ function vEnd(){
 function bind(){
   const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onclick=f};
   if(!S||S.screen==="setup"){
-    setup.names.forEach((n,i)=>{const el=document.getElementById("n"+i);if(el)el.oninput=()=>{setup.names[i]=el.value;store.set('cg-setup',setup)}});
-    app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{setup.names.splice(+b.dataset.del,1);store.set('cg-setup',setup);render()});
+    setup.names.forEach((n,i)=>{const el=document.getElementById("n"+i);if(el)el.oninput=()=>{setup.names[i]=el.value;store.set('cg-setup',setup);const auto=seatNames(setup.names);setup.names.forEach((x,j)=>{const f=document.getElementById("n"+j);if(f)f.placeholder=auto[j]})}});
+    app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{setup.names.splice(+b.dataset.del,1);nkOpen=-1;store.set('cg-setup',setup);render()});
+    app.querySelectorAll("[data-nk]").forEach(b=>b.onclick=()=>{const i=+b.dataset.nk;nkOpen=nkOpen===i?-1:i;render()});
+    app.querySelectorAll("[data-nkp]").forEach(b=>b.onclick=()=>{if(nkOpen<0)return;setup.names[nkOpen]=b.dataset.nkp;nkOpen=-1;store.set('cg-setup',setup);buzz(8);render()});
     on("add",()=>{setup.names.push("");render();document.getElementById("n"+(setup.names.length-1))?.focus()});
     app.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{setup.mode=b.dataset.mode;store.set('cg-setup',setup);render()});
     app.querySelectorAll("[data-hand]").forEach(b=>b.onclick=()=>{setup.hand=+b.dataset.hand;store.set('cg-setup',setup);render()});
@@ -987,7 +1020,7 @@ function bind(){
     on("join",()=>{const c=(jc&&jc.value||"").toLowerCase();if(!clean(setup.me,16)){alertNote("Add your name first.");return}if(!/^[a-z0-9]{4}$/.test(c)){alertNote("Type the four-letter code from the host's phone.");return}connect("player",c)});
     on("host",hostGame);on("resume",resumeHost);
     on("rules",()=>{S={screen:"rules"};render()});
-    on("go",()=>{const n=setup.names.filter(x=>x.trim()).length;if(n<3){alertNote("Add at least three players.");return}if(setup.mode==="clash"&&n<2)return;newGame()});
+    on("go",()=>{nkOpen=-1;const n=setup.names.length;if(n<3){alertNote("Add at least three players.");return}if(setup.mode==="clash"&&n<2)return;newGame()});
     return;
   }
   const R=S.R;
@@ -1082,7 +1115,44 @@ const SHARE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 // o: {chat,texts} for a question with its answer, or {full} for a finished sentence; tag: the label on the image
 // a card someone ticked Don't save on is never shared: true when any Don't-save written card shows up in these texts
 const nsHit=(wr,strs)=>(wr||[]).some(x=>x&&x.ns&&String(x.t||"").trim()&&strs.some(v=>v!=null&&String(v).includes(String(x.t).trim())));
-function shareBtn(o,tag,priv){if(priv)return "";const i=SH.length;SH.push({o,tag});return `<div class="sharerow"><button class="sharebtn" data-share="${i}" aria-label="Share this card">${SHARE_ICON}<span>Share</span></button></div>`}
+function shareBtn(o,tag,priv,label){if(priv)return "";const i=SH.length;SH.push({o,tag});return `<div class="sharerow"><button class="sharebtn" data-share="${i}" aria-label="${esc(label||"Share this card")}">${SHARE_ICON}<span>${esc(label||"Share")}</span></button></div>`}
+/* Night recap card (Dec 5, Nick: "Do both"): one story image at game end with the biggest laugh of the night,
+   the next top lines by laughs (round winners fill in), and the player and round count. No names, no room code,
+   no link, and never a Don't save card: the same Don't save matcher as the sheet and Copy notes, plus the replay's own mark. */
+function recapItem(raw,big,np,nr){
+  raw=raw||{};const s=nsMatch(raw),rc=cleanRc(raw);
+  const bt=big&&big.t&&!big.ns&&!s(big.t)?String(big.t).trim():"";
+  const seen=new Set(bt?[bt]:[]),top=[];
+  const add=t=>{t=String(t||"").trim();if(!t||t==="(written)"||seen.has(t)||s(t)||top.length>=3)return;seen.add(t);top.push(t)};
+  (rc.l||[]).slice().sort((a,b)=>(b[1]|0)-(a[1]|0)).forEach(([t])=>add(t));
+  (rc.w||[]).forEach(add);
+  if(!bt&&!top.length)return null;
+  return {recap:{big:bt,top,np:np|0,nr:nr|0}};
+}
+const recapShare=it=>it?`<div class="recapshare">${shareBtn(it,"Tonight at the table",false,"Share tonight’s card")}</div>`:"";
+function shFitCard(ctx,text,x,y,w,maxH,maxSize,gold){
+  const pad=38;let size=maxSize,L;
+  for(;size>=28;size-=2){L=shLayout(ctx,[{t:text,a:!!gold}],size,w-pad*2);if(L.lines.length*L.lh<=maxH-pad*2)break}
+  let lines=L.lines;const cap=Math.max(1,Math.floor((maxH-pad*2)/L.lh));
+  if(lines.length>cap){lines=lines.slice(0,cap);ctx.font=L.font(!!gold);lines[cap-1].push({w:"…",a:!!gold,ww:ctx.measureText("…").width})}
+  const h=lines.length*L.lh+pad*2;
+  ctx.fillStyle="rgba(0,0,0,.4)";shRound(ctx,x+10,y+12,w,h,32);ctx.fill();
+  ctx.fillStyle=gold?"#FED100":"#009B3A";shRound(ctx,x-7,y-7,w+14,h+14,38);ctx.fill();
+  ctx.fillStyle="#0b0d0b";shRound(ctx,x,y,w,h,32);ctx.fill();
+  ctx.textAlign="left";ctx.textBaseline="alphabetic";let yy=y+pad+Math.round(L.lh*.8);
+  lines.forEach(line=>{const lw=line.reduce((a,t)=>a+t.ww,0);let xx=x+pad+(w-pad*2-lw)/2;line.forEach(t=>{ctx.font=L.font(t.a);ctx.fillStyle=gold?"#FED100":"#f6efdc";ctx.fillText(t.w,xx,yy);xx+=t.ww});yy+=L.lh});
+  return h;
+}
+function shRecapBody(ctx,W,Hh,r){
+  const x=90,w=W-180;let y=440;
+  const head=t=>{ctx.textAlign="center";ctx.font="54px WysSign, Impact, sans-serif";ctx.fillStyle="#FED100";ctx.fillText(t,W/2,y);y+=36};
+  if(r.big){head("Biggest laugh of the night");y+=shFitCard(ctx,r.big,x,y,w,400,64,true)+74}
+  if(r.top.length){head(r.big?"More from tonight":"Tonight’s top lines");
+    const room=Hh-340-y,each=Math.min(320,Math.floor((room-(r.top.length-1)*34)/r.top.length));
+    r.top.forEach(t=>{y+=shFitCard(ctx,t,x,y,w,Math.max(120,each),48,false)+34})}
+  ctx.textAlign="center";ctx.fillStyle="#f6efdc";ctx.font="600 40px WysText, -apple-system, system-ui, sans-serif";
+  ctx.fillText(r.np+" players · "+r.nr+" "+(r.nr===1?"round":"rounds"),W/2,Hh-280);
+}
 function shSegs(o){
   if(o.full!=null)return [{t:String(o.full),a:false}];
   const parts=String(o.chat||"").split("___"),tx=o.texts||[];const out=[{t:parts[0],a:false}];let before=parts[0];
@@ -1120,6 +1190,7 @@ async function shDraw(item){
   // logo
   ctx.textAlign="center";ctx.textBaseline="alphabetic";let lf=150;ctx.font=lf+"px WysSign, Impact, sans-serif";while(lf>70&&ctx.measureText("Weh Yuh Seh?").width>W-220){lf-=6;ctx.font=lf+"px WysSign, Impact, sans-serif"}ctx.lineJoin="round";
   ctx.save();ctx.translate(W/2,300);ctx.rotate(-.05);ctx.fillStyle="#009B3A";ctx.fillText("Weh Yuh Seh?",8,10);ctx.lineWidth=14;ctx.strokeStyle="#0b0d0b";ctx.strokeText("Weh Yuh Seh?",0,0);ctx.fillStyle="#FED100";ctx.fillText("Weh Yuh Seh?",0,0);ctx.restore();
+  if(item.o&&item.o.recap)shRecapBody(ctx,W,Hh,item.o.recap);else{
   // card: black, thick green edge, text sized to fit
   const cx=90,cw=W-180,pad=70,maxW=cw-pad*2,maxH=900;let size=86,L;
   for(;size>=40;size-=4){L=shLayout(ctx,shSegs(item.o),size,maxW);if(L.lines.length*L.lh<=maxH)break}
@@ -1136,7 +1207,7 @@ async function shDraw(item){
   // tag
   const tag=String(item.tag||"Round winner");ctx.font="60px WysSign, Impact, sans-serif";const tw=ctx.measureText(tag).width+70,tx=(W-tw)/2,ty=cy+ch+60;
   ctx.save();ctx.translate(W/2,ty+45);ctx.rotate(-.04);ctx.translate(-W/2,-(ty+45));ctx.fillStyle="#0b0d0b";shRound(ctx,tx+8,ty+8,tw,90,18);ctx.fill();ctx.fillStyle="#FED100";shRound(ctx,tx,ty,tw,90,18);ctx.fill();
-  ctx.fillStyle="#0b0d0b";ctx.textAlign="center";ctx.fillText(tag,W/2,ty+66);ctx.restore();
+  ctx.fillStyle="#0b0d0b";ctx.textAlign="center";ctx.fillText(tag,W/2,ty+66);ctx.restore();}
   // footer
   ctx.textAlign="center";ctx.fillStyle="#FED100";ctx.font="70px WysSign, Impact, sans-serif";ctx.fillText("Weh Yuh Seh?",W/2,Hh-190);
   ctx.fillStyle="rgba(246,239,220,.6)";ctx.font="500 30px WysText, -apple-system, system-ui, sans-serif";ctx.fillText("© 2026 Nicholas Stamp",W/2,Hh-90);
@@ -1994,11 +2065,13 @@ function mAward(d){
   return `<div class="award"><div class="aw-h">Funniest Pon Di Table</div><div class="who">${fun.map(p=>esc(p[1])).join(" and ")}</div><p class="note">Threw ${fl} ${fl===1?"laugh":"laughs"} tonight. Bragging rights only.</p>
   ${big&&big.t?`<div class="card reply replay"><span class="atext">${esc(big.t)}</span><span class="midead in on">MI DEAD! ×${big.n|0}</span></div><p class="note">Biggest laugh of the night, by ${esc(nameOf(d,big.pid))}</p>${shareBtn({full:big.t},"Biggest laugh of the night",big.ns!==false)}`:""}</div>`;
 }
+function mRecapItem(d){const big=d.aw&&d.aw.big;return recapItem(d.rc||{},big&&big.t?{t:big.t,ns:big.ns!==false}:null,(d.pl||[]).length,d.t|0)}
 function vMEnd(d){
   const wn=mWinners(d),tops=wn.tops;
   const head=tops.length===1?`${esc(tops[0][1])} takes it${wn.how==="laughs"?" on laughs":""}`:`Shared win: ${tops.map(p=>esc(p[1])).join(" and ")}`;
   return `${mTop("Final")}<h1>${head}</h1>${mStand(d)}
   ${mAward(d)}
+  ${recapShare(mRecapItem(d))}
   ${d.rc?`<h2>Tonight’s cards</h2>${recapHTML(d.rc,false)}`:""}
   ${M.role==="host"?`<p class="note" id="saved" role="status" style="margin-top:12px">${esc(saveMsg)}</p><p class="note" id="copied" style="margin-top:12px"></p>`:""}
   <div class="bar"><button class="btn ghost small" id="mleave">Leave</button>${M.role==="host"?'<button class="btn ghost small" id="hcopy">Copy notes</button><button class="btn" id="hagain">Rematch</button>':""}</div>`;
