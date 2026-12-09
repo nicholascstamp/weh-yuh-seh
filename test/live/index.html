@@ -666,8 +666,8 @@ body.bshake::before,body.bshake #scene{animation:bangshake .5s cubic-bezier(.36,
 /* fixed41: the sound menu opens above everything on the screen */
 .top:has(.sndpop:not([hidden])){position:relative;z-index:120}
 /* fixed41: phase changes slide (see ghostOut) */
-.ghost{position:fixed;z-index:8;pointer-events:none;animation:ghostout .36s cubic-bezier(.4,0,.6,1) forwards}
-.ghost .top{visibility:hidden}
+.slideghost{position:fixed;z-index:8;pointer-events:none;animation:ghostout .36s cubic-bezier(.4,0,.6,1) forwards}
+.slideghost .top{visibility:hidden}
 @keyframes ghostout{to{transform:translateX(-45%);opacity:0}}
 #app.slidein>*:not(.top){animation:slidein .38s cubic-bezier(.2,.8,.2,1) both}
 @keyframes slidein{from{transform:translateX(45%);opacity:0}to{transform:none;opacity:1}}
@@ -677,7 +677,7 @@ html.sliding,html.sliding body{overflow-x:hidden}
 .hand .reply.fit1{font-size:13px}.hand .reply.fit2{font-size:12px;line-height:1.22}
 .stage .card.win.fit1{font-size:17px}.stage .card.win.fit2{font-size:15px;line-height:1.22}
 .jstrip .jcard.fit1{font-size:20px}.jstrip .jcard.fit2{font-size:17px;line-height:1.22}
-@media (prefers-reduced-motion:reduce){.ghost{display:none}#app.slidein>*{animation:none}}
+@media (prefers-reduced-motion:reduce){.slideghost{display:none}#app.slidein>*{animation:none}}
 </style>
 <style id="fixed42">
 .homebtn{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:rgba(11,13,11,.45);color:var(--cream);font:700 14px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
@@ -1281,7 +1281,7 @@ function render(){
 let lastPk=null,slideUntil=0;
 const reduceMo=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return true}};
 function phaseKey(){if(showReview)return "review";if(M){const d=M.st;return d?"m-"+d.ph+d.r+(M.err||""):"m-wait"}return S?S.screen+(S.R?S.round:""):"setup"}
-function ghostOut(){try{const r=app.getBoundingClientRect();if(!r||!r.width)return;const g=document.createElement("div");g.className="ghost";g.setAttribute("aria-hidden","true");g.setAttribute("inert","");g.innerHTML=app.innerHTML;
+function ghostOut(){try{const r=app.getBoundingClientRect();if(!r||!r.width)return;const g=document.createElement("div");g.className="slideghost";g.setAttribute("aria-hidden","true");g.setAttribute("inert","");g.innerHTML=app.innerHTML;
   if(g.querySelectorAll)g.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
   g.style.cssText="left:"+r.left.toFixed(1)+"px;top:"+r.top.toFixed(1)+"px;width:"+r.width.toFixed(1)+"px";document.body.appendChild(g);
   const h=document.documentElement;h.classList.add("sliding");slideUntil=Date.now()+420;
@@ -2701,12 +2701,13 @@ function confetti(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const cols=["#FED100","#009B3A","#0B0D0B","#ffffff","#FED100","#009B3A"];
   const w=(window.innerWidth||390),N=w>600?340:240,wrap=document.createElement("div");wrap.className="confwrap";wrap.setAttribute("aria-hidden","true");
-  let html="";for(let i=0;i<N;i++){const sz=8+Math.random()*12,dur=2.2+Math.random()*2.2,del=i<60?Math.random()*.25:Math.random()*3;
+  let html="",end=0;for(let i=0;i<N;i++){const sz=8+Math.random()*12,dur=2.2+Math.random()*2.2,del=i<60?Math.random()*.25:Math.random()*3;end=Math.max(end,del+dur);
     html+=`<i style="left:${(Math.random()*104-2).toFixed(1)}vw;width:${sz.toFixed(0)}px;height:${(sz*(1.3+Math.random()*.6)).toFixed(0)}px;background:${cols[i%cols.length]};animation-duration:${dur.toFixed(2)}s;animation-delay:${del.toFixed(2)}s;--dx:${(Math.random()*120-60).toFixed(0)}px;--rot:${(360+Math.random()*900).toFixed(0)}deg"></i>`}
-  wrap.innerHTML=html;document.body.appendChild(wrap);setTimeout(()=>wrap.remove(),7600);
-  finaleShake();
+  wrap.innerHTML=html;document.body.appendChild(wrap);
+  /* fixed42b: the shake lands as the last confetti piece lands, then the layer goes */
+  const ms=Math.round(end*1000);finaleShake(ms);setTimeout(()=>wrap.remove(),ms+700);
 }
-function finaleShake(){try{const b=document.body;b.classList.remove("shake");setTimeout(()=>{b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),650)},1100)}catch(e){}}
+function finaleShake(at){try{const b=document.body;b.classList.remove("shake");setTimeout(()=>{b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),650)},at>0?at:4400)}catch(e){}}
 /* ===== Phone mode: everyone plays from their own phone =====
    Nick's phone hosts: it holds the game and sends the table state on topic "st".
    Players only set presence (their name, their played cards, the Selecta's pick). */
