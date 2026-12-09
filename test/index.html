@@ -669,6 +669,11 @@ body.bshake::before,body.bshake #scene{animation:bangshake .5s cubic-bezier(.36,
 #app.slidein>*:not(.top){animation:slidein .38s cubic-bezier(.2,.8,.2,1) both}
 @keyframes slidein{from{transform:translateX(45%);opacity:0}to{transform:none;opacity:1}}
 html.sliding,html.sliding body{overflow-x:hidden}
+#app.slidein .hand.deal .reply{animation:none}
+.table>.card.fit1{font-size:14px}.table>.card.fit2{font-size:12.5px;line-height:1.22}
+.hand .reply.fit1{font-size:13px}.hand .reply.fit2{font-size:12px;line-height:1.22}
+.stage .card.win.fit1{font-size:17px}.stage .card.win.fit2{font-size:15px;line-height:1.22}
+.jstrip .jcard.fit1{font-size:20px}.jstrip .jcard.fit2{font-size:17px;line-height:1.22}
 @media (prefers-reduced-motion:reduce){.ghost{display:none}#app.slidein>*{animation:none}}
 </style>
 </head>
@@ -2078,7 +2083,13 @@ if(window.addEventListener){
 }
 /* After every render: the deal riffle on a fresh hand, score bumps, the join chime, the first-play how-to. */
 let SCO={},LPL=-1;
-function afterRender(fresh){try{
+/* fixed41: cards keep their 5:7 shape. A card whose words run past the
+   shape (a long Pick 2, a long Chat with the Reply in it) steps its type
+   down once or twice instead of growing, so a tall Chat can't push the
+   hand or Play out of reach and the Pick button stays on the card. */
+function fitCards(){try{if(!app.querySelectorAll)return;app.querySelectorAll(".table>.card,.hand .reply,.stage .card.win,.jstrip .jcard").forEach(c=>{c.classList.remove("fit1","fit2");const w=c.offsetWidth;if(!w)return;const lim=w*1.42+2;
+  if(c.offsetHeight>lim){c.classList.add("fit1");if(c.offsetHeight>lim){c.classList.remove("fit1");c.classList.add("fit2")}}})}catch(e){}}
+function afterRender(fresh){try{fitCards();
   if(fresh){const h=app.querySelector(".hand.deal");if(h&&h.children)sfxDeal(h.children.length)}
   tickScores();
   const d=M&&M.st;if(d&&d.ph==="lobby"){const n=(d.pl||[]).length;if(n>LPL&&n>0)sfxJoin();LPL=n}else LPL=-1;
@@ -2615,7 +2626,7 @@ function confetti(){
   wrap.innerHTML=html;document.body.appendChild(wrap);setTimeout(()=>wrap.remove(),7600);
   finaleShake();
 }
-function finaleShake(){try{const b=document.body;b.classList.remove("shake");setTimeout(()=>{b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),650)},250)}catch(e){}}
+function finaleShake(){try{const b=document.body;b.classList.remove("shake");setTimeout(()=>{b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),650)},1100)}catch(e){}}
 /* ===== Phone mode: everyone plays from their own phone =====
    Nick's phone hosts: it holds the game and sends the table state on topic "st".
    Players only set presence (their name, their played cards, the Selecta's pick). */
