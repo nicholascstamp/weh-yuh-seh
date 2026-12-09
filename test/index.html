@@ -1006,26 +1006,51 @@ rvSeedLive();
    card shows; the Don't-save matching and the save rows keep
    reading the original state strings. rvEditSet below is the
    local full set, kept for the record; nothing sends it. */
+/* fixed38: shared edits are bound to the review room (Dot's check of
+   fixed37: an edit received in Room A was still offered to Room B after
+   a room switch in the same tab, because the share filter followed the
+   tab session, not the room). A version this phone RECEIVES now carries
+   rm, the list of review rooms (ROOM_NS + code, so bigup-pv-abcd) it
+   was received in during this session. rvSharePack(room) offers a
+   received version only in a room on that list, and only while its
+   session stamp is this tab's — so reload or rejoin of the same room
+   keeps relaying it (same session, same room), and joining a different
+   room starts clean. A version that arrives again in a second room this
+   session is added to that room's list (that table already has it); one
+   received in an earlier session is re-bound to the current room only.
+   rvMergeSet takes the room explicitly and merges nothing without one;
+   the host passes the room of the guest's own presence code (already
+   checked against H.code), a guest the room of the state's code
+   (already checked against M.code). The phone's own saves carry no rm
+   and keep fixed37's rule: shared while saved in this session. The
+   session key moved to cg-rv-sess38, so versions stamped by fixed37
+   (whose received and own saves cannot be told apart) never travel
+   from this build: less sharing, never more. Nothing else changes:
+   received versions still show on this phone, still sit in History
+   and the CSV (rm is never printed), and notes still never travel. */
 let rvSessId=null;
 function rvSess(){if(rvSessId)return rvSessId;let id=null;
-  try{id=sessionStorage.getItem("cg-rv-sess")}catch(e){}
+  try{id=sessionStorage.getItem("cg-rv-sess38")}catch(e){}
   if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-    try{sessionStorage.setItem("cg-rv-sess",id)}catch(e){}}
+    try{sessionStorage.setItem("cg-rv-sess38",id)}catch(e){}}
   return rvSessId=id}
-function rvSharePack(){const st=rvLoad(),sid=rvSess(),out={};
+function rvRoomOf(code){return typeof code==="string"&&code?ROOM_NS+code.toLowerCase():null}
+function rvSharePack(room){const st=rvLoad(),sid=rvSess(),out={};
+  if(room===undefined)room=rvRoomOf(M&&M.code);
   for(const id of Object.keys(st.cards)){const r=st.cards[id];if(!r||!r.v.length)continue;
-    const vs=r.v.filter(v=>v&&v.s===sid);
+    const vs=r.v.filter(v=>v&&v.s===sid&&(v.rm==null||(!!room&&Array.isArray(v.rm)&&v.rm.includes(room))));
     if(vs.length)out[id]=vs.map(v=>({text:v.text,by:v.by,at:v.at,k:v.k||"rewrite"}))}
   return out}
 function rvEditSet(){const st=rvLoad(),out={};for(const id of Object.keys(st.cards)){const r=st.cards[id];if(r&&r.v.length)out[id]=r.v.map(v=>({text:v.text,by:v.by,at:v.at,note:v.note||"",k:v.k||"rewrite"}))}return out}
-function rvMergeSet(set){if(!set||typeof set!=="object")return false;const st=rvLoad();let ch=false;
+function rvMergeSet(set,room){if(!set||typeof set!=="object"||typeof room!=="string"||!room)return false;const st=rvLoad(),sid=rvSess();let ch=false,bound=false;
   for(const id of Object.keys(set)){const c=rvCard(id),inc=set[id];if(!c||!Array.isArray(inc))continue;const r=rvRec(id);let mine=false;
     for(const v of inc){if(!v||typeof v.text!=="string"||typeof v.at!=="number")continue;
-      if(r.v.some(x=>x.at===v.at&&x.by===v.by&&x.text===v.text))continue;
-      const nv={text:v.text,by:v.by||"",at:v.at,note:"",k:v.k||"rewrite",s:rvSess()};
+      const have=r.v.find(x=>x.at===v.at&&x.by===(v.by||"")&&x.text===v.text);
+      if(have){if(Array.isArray(have.rm)){if(have.s!==sid){have.s=sid;have.rm=[room];bound=true}else if(!have.rm.includes(room)){have.rm.push(room);bound=true}}continue}
+      const nv={text:v.text,by:v.by||"",at:v.at,note:"",k:v.k||"rewrite",s:sid,rm:[room]};
       let ix=r.v.length;while(ix>0&&r.v[ix-1].at>nv.at)ix--;r.v.splice(ix,0,nv);mine=true}
     if(mine){ch=true;rvLiveSync(id)}}
-  if(ch)rvSave();return ch}
+  if(ch||bound)rvSave();return ch||bound}
 function rvShareOut(){try{if(!M||!M.rm)return;if(M.role==="host"){if(H)send()}else M.rm.presence({rvs:rvSharePack()}).catch(()=>{})}catch(e){}}
 function rvApplyEdit(txt,note,k){const r=rvRec(rvCur);r.v.push({text:txt,by:rvLoad().by,at:Date.now(),note:note||"",k:k||"rewrite",s:rvSess()});rvSave();rvLive[rvCur]=txt;delete rvDraft[rvCur];rvShareOut();return r}
 /* fixed14: the star. A reviewer stars a standout card; the flag lives on the card
@@ -2822,7 +2847,7 @@ function hostPeers(ch){
        host's store; a change re-sends, and the union rides pub's re
        back to every phone. Idempotent: a set already held in full
        changes nothing, however often presence re-fires. */
-    if(pr.rvs&&rvMergeSet(pr.rvs))changed=true;
+    if(pr.rvs&&rvMergeSet(pr.rvs,rvRoomOf(pr.code)))changed=true;
     const pk=pr.pick;
     if(pk&&pk.ep===H.epoch&&pk.r===H.round&&H.phase==="judge"&&pid===H.sel)hWin(pk.i);
     const tw=pr.tw;
@@ -2891,7 +2916,7 @@ function applyState(d){
      fold it into this phone's store (the display follows through
      rvLiveSync inside the merge). A no-op for the host, whose own
      set is what pub just carried. */
-  if(d.re)rvMergeSet(d.re);
+  if(d.re)rvMergeSet(d.re,rvRoomOf(d.code));
   if(d.tn)TURN_MS=d.tn;
   M.tb=d.ph==="play"&&d.tc?Date.now()+(+d.tc.s||0):0;
   /* fixed22: once a state shows this phone's play in (d.in), the host
