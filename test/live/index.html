@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Weh Yuh Seh?</title>
-<!-- LIVE BUILD (fixed42): review tools off; results post only outside /test/. Made from the IPHONE PREVIEW COPY (not live), built by Muse Dec 5, 2026. Identical to the final RC draft
+<!-- LIVE BUILD (fixed43): review tools off; results post only outside /test/; rooms are bigup- + code outside /test/. Made from the IPHONE PREVIEW COPY (not live), built by Muse Dec 5, 2026. Identical to the final RC draft
      (index-final-draft.html) except auto-save is OFF: no game-end rows post to Nick's Google Form or sheet.
      This is the phone-check preview: Duet hosts it at a separate Safari URL so Nick can run the
      iPhone tap / haptic check in a real browser. Do not publish as the game. The live game is untouched. -->
@@ -822,6 +822,27 @@ html.sliding,html.sliding body{overflow-x:hidden}
 .confwrap i{position:absolute;top:-40px;border-radius:2px;animation:confall linear both;will-change:transform}
 @keyframes confall{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--dx,0px),calc(100vh + 80px),0) rotate(var(--rot,720deg))}}
 </style>
+<style id="fixed43">
+/* fixed43 (Nick's iPhone pass, Dec 9): the black Chat card on the hand
+   screen is much smaller (about a third of the width, still 5:7), so the
+   pile gets the room and the hand and Play stay in reach. The words step
+   down to 12 px, then 11 px; past that the card grows rather than clip. */
+.table{gap:8px}
+.table>.card{flex:0 0 33%;max-width:134px;font-size:clamp(12.5px,3.6vw,14px);line-height:1.24;padding:9px 9px 24px;border-radius:12px}
+.table>.card .tag{left:9px;bottom:7px;font-size:10px}
+.table>.card .ico{right:8px;bottom:7px;font-size:10px}
+.table>.card.fit1{font-size:12px}.table>.card.fit2{font-size:11px;line-height:1.2}
+.table>.card.fitgrow,.hand .reply.fitgrow,.jstrip .jcard.fitgrow,.stage .card.win.fitgrow{aspect-ratio:auto}
+.table>.pile{--pw:84px;margin:0 30px 0 34px}
+.table>.pile .pcard{width:84px;height:118px;margin:-59px 0 0 -42px}
+.table>.pile:empty::after{width:84px;height:118px;margin:-59px 0 0 -42px}
+.table>.card .rvrow{bottom:22px}
+/* Judging: one Pick button outside the card, directly under the focused
+   Reply and the same width, so the Edit pills on the card can't cover it. */
+.jpickrow{display:flex;justify-content:center;margin:4px 0 8px;min-height:54px}
+.jpickrow .pickbtn{display:block;width:calc((100% + 32px) * .6084);max-width:320px;min-height:54px;margin:0;padding:12px 18px;font-size:20px;font-weight:800;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 var(--gold2);border-radius:12px}
+.jstrip .jcard .pickbtn{display:none}
+</style>
 <script>
 /* fixed42: one switch for the review tools (pencils, stars, Review the deck,
    bringing edits into a room). The live build sets it to false: no review
@@ -1419,7 +1440,7 @@ function vToSel(){
 function vReveal(){
   const R=S.R,n=R.subs.length;ui.ko=ui.ko||[];const i=Math.max(0,Math.min(n-1,ui.rev|0));ui.rev=i;
   const head=S.tie?"Table vote":R.everybody?"On three, point":S.mode==="clash"?"Hands up":"Selecta";
-  const hint=S.tie?"Read each one out. Pick the one with the most hands.":R.everybody?"Read each one out, then point on three. Pick the one with the most fingers.":S.mode==="clash"?"Read both out. Hands up, then pick the winner.":lastIn(ui.ko,n)===i&&ui.ko.length?"Last one standing. Tap Pick this Reply.":"Swipe sideways to read each one. Tap Pick this Reply on the winner, or drag down for Out.";
+  const hint=S.tie?"Read each one out. Pick the one with the most hands.":R.everybody?"Read each one out, then point on three. Pick the one with the most fingers.":S.mode==="clash"?"Read both out. Hands up, then pick the winner.":lastIn(ui.ko,n)===i&&ui.ko.length?"Last one standing. Tap Pick.":"Swipe sideways to read each one. Tap Pick under the winner, or drag it down for Out.";
   return `${top(`${head} · ${i+1} of ${n}`)}<div class="stage jstage">${judgeHTML({chat:R.chat,list:R.subs.map(x=>x.texts),i,ko:ui.ko,pend:-1,hint,pickBtn:true,mk:"1:"+S.round+":"+(S.tie?"t":"")+":"+R.chat})}</div>
   ${jBar({judge:true,i,n,out:ui.ko.includes(i),extra:S.tie?'<button class="btn ghost small" id="share">Share the win</button>':""})}`;
 }
@@ -2115,8 +2136,13 @@ let SCO={},LPL=-1;
    shape (a long Pick 2, a long Chat with the Reply in it) steps its type
    down once or twice instead of growing, so a tall Chat can't push the
    hand or Play out of reach and the Pick button stays on the card. */
-function fitCards(){try{if(!app.querySelectorAll)return;app.querySelectorAll(".table>.card,.hand .reply,.stage .card.win,.jstrip .jcard").forEach(c=>{c.classList.remove("fit1","fit2");const w=c.offsetWidth;if(!w)return;const lim=w*1.42+2;
-  if(c.offsetHeight>lim){c.classList.add("fit1");if(c.offsetHeight>lim){c.classList.remove("fit1");c.classList.add("fit2")}}})}catch(e){}}
+/* fixed43 (dot): the check also measures the words inside the card
+   (scrollHeight past clientHeight), so text clipped inside a card that
+   still holds its shape counts as too long. After two type steps a card
+   that still doesn't fit grows (fitgrow) rather than clip its words. */
+const cardOver=c=>{const w=c.offsetWidth,lim=w*1.42+2;return c.offsetHeight>lim||(c.scrollHeight||0)>(c.clientHeight||0)+1};
+function fitCards(){try{if(!app.querySelectorAll)return;app.querySelectorAll(".table>.card,.hand .reply,.stage .card.win,.jstrip .jcard").forEach(c=>{c.classList.remove("fit1","fit2","fitgrow");const w=c.offsetWidth;if(!w)return;
+  if(cardOver(c)){c.classList.add("fit1");if(cardOver(c)){c.classList.remove("fit1");c.classList.add("fit2");if(cardOver(c))c.classList.add("fitgrow")}}})}catch(e){}}
 /* fixed42: leave at any time (with a Sure? step mid-game), keep the phone
    awake during a game, and tell guests when the host's phone goes quiet. */
 const homeBtn=()=>`<button class="homebtn" data-home aria-label="Leave this game">‹ Home</button>`;
@@ -2196,7 +2222,7 @@ const TOURS={
     {s:".clock,.hand",need:()=>clockOn(),h:"The clock",t:"From round 2 you get 60 seconds to play, or 90 once you pick a blank card. Run out of time and a random card goes in."},
     {s:".hand .duppy,.hand",h:"Blank cards",t:"Blank cards let you write your own Reply, ten words max. If it wins, it counts."}],
   judge:[{s:"[data-strip]",h:"Swipe to read",t:"Each card shows the whole sentence. Swipe sideways to read every one out."},
-    {s:"[data-pickbtn],.jbar",h:"Pick the winner",t:"Swipe to the funniest Reply and tap Pick this Reply. Drag a Reply down to knock it Out instead."},
+    {s:"[data-pickbtn],.jbar",h:"Pick the winner",t:"Swipe to the funniest Reply and tap Pick under it. Drag a Reply down to knock it Out instead."},
     {s:".jbar",h:"Undo",t:"Wrong pick? You get 3 seconds to undo before it locks in."}],
   won:[{s:".wkrow",h:"Card fall flat?",t:"Tap any card that was weak or badly written to bun it. Tap again to take it back. Nobody sees who."}]};
 const clockOn=()=>M&&M.st?M.st.tm!==false:!!(S&&S.timer);
@@ -2242,7 +2268,8 @@ function judgeHTML(o){
   return `<div class="jud${jmStyle(o.mk)}">
   <div class="jstrip" data-strip="${i}" role="list" aria-label="${n} Replies. Swipe sideways to read them.">${o.list.map((t,k)=>{const out=o.ko.includes(k);
     const long=plain(o.chat,t).length>105;
-    return `<div class="card reply ans jcard ${out?"out":""} ${o.pend===k?"pend":""}${long?" jlong":""}" data-jc="${k}" role="listitem" aria-label="Reply ${k+1} of ${n}${out?", knocked out":""}"><span class="atext jsent">${sentHTML(o.chat,t)}</span>${out?'<span class="outstamp">Out</span>':""}${o.own&&o.own(k)?'<span class="yours">Yours</span>':""}${rvBadgeAny(t)}${rvRow([[o.chat,"Chat"]].concat(t.map(x=>[x,"Reply"])))}${o.pickBtn&&k===i&&!out&&!(o.pend>=0)?'<button class="btn pickbtn" data-pickbtn="'+k+'">Pick this Reply</button>':""}</div>`}).join("")}</div>
+    return `<div class="card reply ans jcard ${out?"out":""} ${o.pend===k?"pend":""}${long?" jlong":""}" data-jc="${k}" role="listitem" aria-label="Reply ${k+1} of ${n}${out?", knocked out":""}"><span class="atext jsent">${sentHTML(o.chat,t)}</span>${out?'<span class="outstamp">Out</span>':""}${o.own&&o.own(k)?'<span class="yours">Yours</span>':""}${rvBadgeAny(t)}${rvRow([[o.chat,"Chat"]].concat(t.map(x=>[x,"Reply"])))}</div>`}).join("")}</div>
+  ${!o.pickBtn?"":!o.ko.includes(i)&&!(o.pend>=0)?'<div class="jpickrow"><button class="btn pickbtn" data-pickbtn="'+i+'" aria-label="Pick Reply '+(i+1)+'">Pick</button></div>':'<div class="jpickrow jpickrow0" aria-hidden="true"></div>'}
   <div class="jdots" aria-hidden="true">${dots}</div>
   <p class="note jhint">${o.hint}</p></div>`;
 }
@@ -2571,7 +2598,38 @@ function flightClone(el){
 const pcW=p=>{try{return parseFloat(getComputedStyle(p).getPropertyValue("--pw"))||104}catch(e){return 104}};
 let tossN=0;
 function tossDone(){tossN=Math.max(0,tossN-1);if(!tossN&&needR){needR=false;setTimeout(()=>render(),0)}}
-function flyLand(fc,from,xy){
+/* fixed43 (Nick's iPhone pass, Dec 9): the toss follows the flick. Every
+   flick used to aim at the pile's next preset slot, and the pile sits to
+   the right of the Chat card, so every flick flew right. Now the release
+   decides: tossLand carries the card's release point on along its release
+   velocity for a short glide (capped) and lands it where that glide ends,
+   clamped inside the pile band, so a left flick lands left, a right one
+   right and a straight one straight on. tossPath flies it there on a
+   curve that leaves the finger in the flick's own direction and speed,
+   then the card settles flat into the face-down pile. A slow drag let go
+   over the pile still lands where it is let go (no velocity, no glide). */
+const TOSS_GLIDE=120,TOSS_CAP=200;
+function tossLand(pr,cx,cy,vx,vy,tilt){
+  if(!pr||!pr.width||!pr.height||!isFinite(cx)||!isFinite(cy))return null;
+  vx=+vx||0;vy=+vy||0;let gx=vx*TOSS_GLIDE,gy=vy*TOSS_GLIDE;const g=Math.hypot(gx,gy);if(g>TOSS_CAP){gx*=TOSS_CAP/g;gy*=TOSS_CAP/g}
+  const x=Math.max(12,Math.min(88,(cx+gx-pr.left)/pr.width*100));
+  const y=Math.max(35,Math.min(65,(cy+gy-pr.top)/pr.height*100));
+  const r=Math.max(-9,Math.min(9,(+tilt||0)+vx*5));
+  return {x:Math.round(x),y:Math.round(y),r:Math.round(r)}}
+/* Points along the flight, in px from the clone's resting spot: a cubic
+   Hermite curve from p0 (where the finger let go) to p1 (the landing),
+   leaving p0 at the release velocity (v in px/ms over d ms of flight)
+   and arriving soft. The start tangent is capped so a hard flick away
+   from the pile bends back in on screen instead of looping. */
+function tossPath(p0,p1,v,d,n){
+  const ex=p1.x-p0.x,ey=p1.y-p0.y,dist=Math.hypot(ex,ey);
+  let tx=(+v.x||0)*d,ty=(+v.y||0)*d;const tl=Math.hypot(tx,ty),cap=dist*1.2+90;if(tl>cap){tx*=cap/tl;ty*=cap/tl}
+  const ux=ex*.35,uy=ey*.35,out=[];n=n||10;
+  for(let k=0;k<=n;k++){const s=k/n,s2=s*s,s3=s2*s,h00=2*s3-3*s2+1,h10=s3-2*s2+s,h01=-2*s3+3*s2,h11=s3-s2;
+    out.push({s,x:h00*p0.x+h10*tx+h01*p1.x+h11*ux,y:h00*p0.y+h10*ty+h01*p1.y+h11*uy})}
+  return out}
+const tossMs=v=>{const sp=Math.hypot(+(v&&v.x)||0,+(v&&v.y)||0);return Math.round(Math.max(350,Math.min(450,450-sp*45)))};
+function flyLand(fc,from,xy,go){
   const cl=fc.cl,r=fc.r;
   tossN++;if(fc.el&&fc.el.style)fc.el.style.visibility="hidden";
   let dx,dy,rot=0,sc=1;const pile=app&&app.querySelector?app.querySelector(".pile"):null;
@@ -2585,7 +2643,20 @@ function flyLand(fc,from,xy){
   else{const vw=window.innerWidth||r.width;dx=(vw-r.width)/2-r.left;dy=64-r.top}
   const at=(y)=>"translate("+dx.toFixed(1)+"px,"+(dy+y).toFixed(1)+"px) rotate("+rot+"deg) scale("+sc.toFixed(3)+")";
   const done=()=>{try{cl.remove()}catch(e){}if(fc.el&&fc.el.style)fc.el.style.visibility="";tossDone()};
-  if(typeof cl.animate==="function"){
+  if(go&&typeof cl.animate==="function"){
+    /* fixed43: a gesture toss. Flight 350-450 ms (quicker for a harder
+       flick), then a 140 ms settle: a slight lift and a flat drop into the
+       pile, with no sideways move after contact. */
+    const D=tossMs(go),T=D+140,fl=D/T,v={x:+go.vx||0,y:+go.vy||0},pts=tossPath({x:+go.x||0,y:+go.y||0},{x:dx,y:dy},v,D,10);
+    const r0=+go.rot||0,spin=Math.max(-14,Math.min(14,v.x*9));
+    const fr=pts.map(p=>{const e=p.s,rr=r0+(rot-r0)*e+spin*Math.sin(Math.PI*e),ss=1+(sc-1)*(1-(1-e)*(1-e));
+      return {transform:"translate("+p.x.toFixed(1)+"px,"+p.y.toFixed(1)+"px) rotate("+rr.toFixed(2)+"deg) scale("+ss.toFixed(3)+")",opacity:1,offset:+(fl*e).toFixed(4)}});
+    const stl=(y,k)=>"translate("+dx.toFixed(1)+"px,"+(dy+y).toFixed(1)+"px) rotate("+rot+"deg) scale("+(sc*k).toFixed(3)+")";
+    fr.push({transform:stl(-3,1.03),opacity:1,offset:+(fl+(1-fl)*.35).toFixed(4)},{transform:stl(0,1),opacity:1,offset:+(fl+(1-fl)*.8).toFixed(4)},{transform:stl(0,1),opacity:0,offset:1});
+    fc.frames=fr;fc.ms=T;
+    const an=cl.animate(fr,{duration:T,easing:"linear",fill:"forwards"});
+    if(an&&an.finished&&an.finished.then)an.finished.then(done,done);else setTimeout(done,T+40);
+  }else if(typeof cl.animate==="function"){
     const an=cl.animate([
       {transform:from||"translate(0px,0px) rotate(-4deg)",opacity:1,offset:0,easing:"cubic-bezier(.3,.85,.35,1)"},
       {transform:at(0),opacity:1,offset:.78},
@@ -2602,9 +2673,9 @@ function flyLand(fc,from,xy){
   }
   sfxFlick(1);
 }
-function tossCard(el){
+function tossCard(el,go,xy){
   if(dragRM()||!el)return;
-  const fc=flightClone(el);if(fc)flyLand(fc,null);
+  const fc=flightClone(el);if(fc)flyLand(fc,null,xy||null,go||null);
 }
 /* fixed15: playing a card by gesture, two ways, both landing exactly where a tap lands
    (fn is the card's tap action). (a) Flick: a fast upward flick tosses the card in.
@@ -2667,16 +2738,30 @@ function bindFlick(el,fn){
          the card settles back into the hand, unplayed and unselected. */
       if(dragVerdict(dy,backIn)!=="play"){settle();return}
       /* fixed28: a drag released over the pile lands at the drop point. */
+      /* fixed43: the landing comes from the release: where the card was
+         let go, carried on along the release velocity (a slow drag let go
+         over the pile lands right there). */
+      samp.push({t:Date.now(),x:dx,y:dy});const v=swipeVel(samp);samp=[];
       const pileEl=app&&app.querySelector?app.querySelector(".pile"):null;
       const pr2=pileEl&&pileEl.getBoundingClientRect?pileEl.getBoundingClientRect():null;
-      dropXY=dropPoint(pr2,e.clientX,e.clientY,dx*.05);
-      if(fly){const from=paint(dx,dy),fc=fly;fly=null;flyLand(fc,from,dropXY)}
-      else tossCard(el);
+      const rr=fly?fly.r:(el.getBoundingClientRect?el.getBoundingClientRect():null);
+      const tilt=Math.max(-7,Math.min(7,dx*.05));
+      dropXY=rr?tossLand(pr2,rr.left+rr.width/2+dx,rr.top+rr.height/2+dy,v.x,v.y,tilt):null;
+      const go={x:dx,y:dy,vx:v.x,vy:v.y,rot:tilt};
+      if(fly){const from=paint(dx,dy),fc=fly;fly=null;flyLand(fc,from,dropXY,go)}
+      else tossCard(el,go,dropXY);
       fn();return}
     samp.push({t:Date.now(),x:dx,y:dy});const v=swipeVel(samp);samp=[];
     /* fixed26: an up-flick plays the card; a down-flick cancels to the
-       hand and never selects or plays it. */
-    if(flickVerdict(dy,dx,v.y)==="play"){dropXY=null;tossCard(el);fn()}};
+       hand and never selects or plays it. fixed43: a quick flick that never
+       became a drag leaves from the card's own spot at the release
+       velocity, and lands where that flick carries it. */
+    if(flickVerdict(dy,dx,v.y)==="play"){
+      const pileEl=app&&app.querySelector?app.querySelector(".pile"):null;
+      const pr2=pileEl&&pileEl.getBoundingClientRect?pileEl.getBoundingClientRect():null;
+      const rr=el.getBoundingClientRect?el.getBoundingClientRect():null;
+      dropXY=rr?tossLand(pr2,rr.left+rr.width/2+dx,rr.top+rr.height/2+dy,v.x,v.y,0):null;
+      tossCard(el,{x:0,y:0,vx:v.x,vy:v.y,rot:0},dropXY);fn()}};
   el.addEventListener("pointerup",end);
   el.addEventListener("pointercancel",()=>{if(drag){drag=false;settle()}id=null;samp=[]});
 }
@@ -2733,7 +2818,14 @@ const ROOT="wys-ja-v1/";
    here finds no host, and a room created here is invisible to the
    live build. The code itself is unchanged; only the derivation
    is this build's own. */
-const ROOM_NS="bigup-pv-";
+/* fixed43 (dot, Dec 9): the namespace follows where the page is served,
+   not the file. Anything under /test/ (the review build and the
+   /test/live/ candidate) joins "bigup-pv-" + code; served anywhere else
+   it joins "bigup-" + code, exactly what live fixed23 joins. So the live
+   candidate, copied unchanged to the root, lands in live's rooms, and a
+   preview room code can never resolve on live, or a live one here. */
+const roomNsFor=path=>/(^|\/)test(\/|$)/.test(String(path||""))?"bigup-pv-":"bigup-";
+const ROOM_NS=roomNsFor((typeof location!=="undefined"&&location&&location.pathname)||"");
 function relayRoom(){
   function join(name){
     const base=ROOT+name+"/",cid=myPid+"-"+Math.random().toString(36).slice(2,8);
@@ -3326,7 +3418,7 @@ function vMJudge(d){
   const chat=(d.q||CH[d.c]),sel=d.sel===myPid,n=d.sb.length,list=d.sb.map(subTexts);
   if(sel){
     M.ui.ko=M.ui.ko||[];const locked=M.ui.picked!=null;const i=Math.max(0,Math.min(n-1,locked?M.ui.picked:(M.ui.rev|0)));
-    const hint=locked?"Locked in.":lastIn(M.ui.ko,n)===i&&M.ui.ko.length?"Last one standing. Tap Pick this Reply.":"Read each one out loud. Swipe sideways for the next. Tap Pick this Reply on the winner, or drag down for Out.";
+    const hint=locked?"Locked in.":lastIn(M.ui.ko,n)===i&&M.ui.ko.length?"Last one standing. Tap Pick.":"Read each one out loud. Swipe sideways for the next. Tap Pick under the winner, or drag it down for Out.";
     return `${mTop(`Reply ${i+1} of ${n}`)}<div class="stage jstage"><div class="note">You're the Selecta. Everybody's watching.</div>${judgeHTML({chat,list,i,ko:M.ui.ko,pend:-1,hint,pickBtn:!locked,mk:"m:"+d.ep+":"+d.r+":"+(d.rs|0)})}</div>
     ${hostSelPicker(d)}<div class="row" style="margin-top:10px">${leaveCtl()}</div>${jBar({judge:true,i,n,out:M.ui.ko.includes(i)})}`;
   }
