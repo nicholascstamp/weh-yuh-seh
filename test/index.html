@@ -1028,17 +1028,35 @@ rvSeedLive();
    from this build: less sharing, never more. Nothing else changes:
    received versions still show on this phone, still sit in History
    and the CSV (rm is never printed), and notes still never travel. */
+/* fixed39: every save is bound to a room or kept home (Dot's check of
+   fixed38: the author's own rewrite, saved while playing in Room A,
+   still travelled to Room B in the same tab). rvApplyEdit now stamps a
+   save made while this phone is in a room (M with a code: lobby, game,
+   or the Review screen opened from a game) with rm=[that room], exactly
+   like a received version, so it is offered in that room only, after a
+   reload or rejoin of it too, and never in the next room. A save made
+   outside any room (one phone game, Review from the home screen) is
+   stamped o:1 (outside) and no room: it is never offered anywhere until
+   the reviewer chooses to bring it in. The choice is one button, on the
+   room's lobby and on the Review screen while in a room: "Bring my N
+   solo edits into this room" (rvSoloCount / rvBring). Bringing adds that
+   room to those versions' rm, so they are offered in that room only; a
+   different room asks again. rvSharePack therefore offers only versions
+   of this session whose rm names the current room. The session key
+   moved to cg-rv-sess39 so fixed38-stamped saves (room unknown) stay on
+   the phone. Display, History, the CSV and local notes are unchanged;
+   rm and o are never printed and notes never travel. */
 let rvSessId=null;
 function rvSess(){if(rvSessId)return rvSessId;let id=null;
-  try{id=sessionStorage.getItem("cg-rv-sess38")}catch(e){}
+  try{id=sessionStorage.getItem("cg-rv-sess39")}catch(e){}
   if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-    try{sessionStorage.setItem("cg-rv-sess38",id)}catch(e){}}
+    try{sessionStorage.setItem("cg-rv-sess39",id)}catch(e){}}
   return rvSessId=id}
 function rvRoomOf(code){return typeof code==="string"&&code?ROOM_NS+code.toLowerCase():null}
 function rvSharePack(room){const st=rvLoad(),sid=rvSess(),out={};
   if(room===undefined)room=rvRoomOf(M&&M.code);
   for(const id of Object.keys(st.cards)){const r=st.cards[id];if(!r||!r.v.length)continue;
-    const vs=r.v.filter(v=>v&&v.s===sid&&(v.rm==null||(!!room&&Array.isArray(v.rm)&&v.rm.includes(room))));
+    const vs=r.v.filter(v=>v&&v.s===sid&&!!room&&Array.isArray(v.rm)&&v.rm.includes(room));
     if(vs.length)out[id]=vs.map(v=>({text:v.text,by:v.by,at:v.at,k:v.k||"rewrite"}))}
   return out}
 function rvEditSet(){const st=rvLoad(),out={};for(const id of Object.keys(st.cards)){const r=st.cards[id];if(r&&r.v.length)out[id]=r.v.map(v=>({text:v.text,by:v.by,at:v.at,note:v.note||"",k:v.k||"rewrite"}))}return out}
@@ -1051,8 +1069,17 @@ function rvMergeSet(set,room){if(!set||typeof set!=="object"||typeof room!=="str
       let ix=r.v.length;while(ix>0&&r.v[ix-1].at>nv.at)ix--;r.v.splice(ix,0,nv);mine=true}
     if(mine){ch=true;rvLiveSync(id)}}
   if(ch||bound)rvSave();return ch||bound}
+function rvSoloVs(room){const st=rvLoad(),sid=rvSess(),out=[];if(!room)return out;
+  for(const id of Object.keys(st.cards)){const r=st.cards[id];if(!r||!r.v.length)continue;
+    for(const v of r.v)if(v&&v.o===1&&v.s===sid&&!(Array.isArray(v.rm)&&v.rm.includes(room)))out.push(v)}
+  return out}
+function rvSoloCount(room){if(room===undefined)room=rvRoomOf(M&&M.code);return rvSoloVs(room).length}
+function rvBring(room){if(room===undefined)room=rvRoomOf(M&&M.code);const vs=rvSoloVs(room);if(!vs.length)return 0;
+  for(const v of vs){if(!Array.isArray(v.rm))v.rm=[];v.rm.push(room)}rvSave();rvShareOut();return vs.length}
+function rvBringHTML(id){const n=rvSoloCount();if(!n)return "";
+  return `<div class="panel rvbring"><p class="note" style="margin:0 0 8px">${n===1?"1 card edit you made":n+" card edits you made"} outside a game this session ${n===1?"stays":"stay"} on this phone unless you bring ${n===1?"it":"them"} in.</p><button class="btn ghost small" id="${id}">Bring my ${n===1?"solo edit":n+" solo edits"} into this room</button></div>`}
 function rvShareOut(){try{if(!M||!M.rm)return;if(M.role==="host"){if(H)send()}else M.rm.presence({rvs:rvSharePack()}).catch(()=>{})}catch(e){}}
-function rvApplyEdit(txt,note,k){const r=rvRec(rvCur);r.v.push({text:txt,by:rvLoad().by,at:Date.now(),note:note||"",k:k||"rewrite",s:rvSess()});rvSave();rvLive[rvCur]=txt;delete rvDraft[rvCur];rvShareOut();return r}
+function rvApplyEdit(txt,note,k){const r=rvRec(rvCur),room=rvRoomOf(M&&M.code),nv={text:txt,by:rvLoad().by,at:Date.now(),note:note||"",k:k||"rewrite",s:rvSess()};if(room)nv.rm=[room];else nv.o=1;r.v.push(nv);rvSave();rvLive[rvCur]=txt;delete rvDraft[rvCur];rvShareOut();return r}
 /* fixed14: the star. A reviewer stars a standout card; the flag lives on the card
    record next to cut, toggles log a star/unstar event like Cut does, the CSV
    gains a starred column, and dealt cards carry the badge in hand and reveal. */
@@ -1112,6 +1139,7 @@ function vReview(){const st=rvLoad(),cn=rvCounts();
   const c=rvCard(rvCur)||rvCard(rvNext()),r=rvRec(c.id),cur=rvText(c.id),rvd=rvDraft[c.id];
   const hist=rvHist?`<div class="panel"><h3 style="margin-top:0">History — ${c.id}</h3><div class="rvver"><b>v0 · original</b><p>${esc(c.text)}</p><button class="chip" data-rvuse="-1">Use this one</button></div>${r.v.map((v,i)=>`<div class="rvver"><b>v${i+1} · ${esc(v.by)} · ${new Date(v.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</b><p>${esc(v.text)}</p>${v.note?`<p class="note">${esc(v.note)}</p>`:""}<button class="chip" data-rvuse="${i}">Use this one</button></div>`).join("")}</div>`:"";
   return `${head}<div class="top"><span class="note">Reviewing as <b>${esc(st.by)}</b> <button class="chip" data-rvswap style="min-height:32px;padding:2px 10px">Change</button></span><span class="note">${cn.rev} of ${cn.total} reviewed · ${cn.seen} seen · ${cn.cuts} cut</span></div>
+  ${M&&M.code?rvBringHTML("rvbring"):""}
   <div class="stage">${c.type==="Chat"?`<div class="card chat${r.cut?" rvcardcut":""}">${esc(cur)}<span class="tag">Chat</span>${r.star?RVSTAR:""}</div>`:`<div class="card reply${r.cut?" rvcardcut":""}"><span class="atext">${esc(cur)}</span><span class="tag">Reply</span>${r.star?RVSTAR:""}</div>`}
   <p class="note" style="text-align:center">${c.id}${r.cut?' · <b>CUT</b>':""}${r.star?' · <b class="rvstarb">★ STARRED</b>':""}${r.v.length?` · <button class="chip" data-rvhist style="min-height:32px;padding:2px 10px">edited ${r.v.length}x — history</button>`:""}</p>
   ${rvEdit?`<textarea class="rvtext" id="rvtext" maxlength="300">${esc(rvd?rvd.t:cur)}</textarea><input class="rvnote" id="rvnote" maxlength="80" placeholder="Note (optional)" value="${esc(rvd?rvd.n:"")}"><div class="bar"><button class="btn ghost" data-rvcancel>Cancel</button><button class="btn" data-rvsave>Save new version</button></div>`:`<div class="bar"><button class="btn ghost" data-rvedit>\u270e Rewrite</button><button class="btn ghost" data-rvcut>${r.cut?"Undo cut":"\u2702 Cut"}</button><button class="btn ghost${r.star?" rvon":""}" data-rvstar aria-pressed="${!!r.star}">${r.star?"★ Starred":"☆ Star"}</button><button class="btn" data-rvnext>Next card</button></div>`}
@@ -1128,6 +1156,7 @@ function bindReview(){const on=(sel,f)=>{app.querySelectorAll(sel).forEach(b=>b.
   on("[data-rvcut]",()=>{const r=rvRec(rvCur),n=document.getElementById("rvnote");r.cut=!r.cut;r.ev.push({k:r.cut?"cut":"uncut",by:rvLoad().by,at:Date.now(),note:""});rvSave();buzz(8);render()});
   on("[data-rvstar]",()=>{const r=rvRec(rvCur);r.star=!r.star;r.ev.push({k:r.star?"star":"unstar",by:rvLoad().by,at:Date.now(),note:""});rvSave();buzz(8);render()});
   on("[data-rvhist]",()=>{rvHist=!rvHist;render()});
+  {const bb=document.getElementById("rvbring");if(bb)bb.onclick=()=>{rvBring();buzz(8);render()}}
   on("[data-rvuse]",e=>{const i=+e.target.dataset.rvuse,r=rvRec(rvCur);const txt=i<0?rvCard(rvCur).text:r.v[i].text;rvApplyEdit(txt,"restored v"+(i+1),"restore");buzz(8);render()});
   on("[data-rvexport]",()=>{rvExport()});
   on("[data-rvreset]",()=>{if(!rvArm){rvArm=true;render();return}rvState={by:rvLoad().by,seen:{},cards:{},order:null};rvSave();for(const k in rvDraft)delete rvDraft[k];for(const k in rvLive)delete rvLive[k];rvArm=false;rvEdit=false;rvHist=false;rvShow(rvNext());render()});
@@ -3030,6 +3059,7 @@ function vMLobby(d,inGame){
   <p class="muted">${host?"Everyone opens this same page, taps Multiple devices, then Join.":inGame?`You're in. ${esc(nameOf(d,d.host))} deals when everyone's here.`:"Joining…"}</p></div>
   <div class="panel"><h2 style="margin-top:0">At the table · ${d.pl.length}</h2>${host?`<div class="list">${d.pl.map(p=>`<div class="mini row" style="justify-content:space-between">${esc(p[1])}${p[0]===myPid?" (you)":`<button class="x" style="color:inherit;min-height:36px;min-width:36px" data-kick="${esc(p[0])}" aria-label="Remove ${esc(p[1])}">×</button>`}</div>`).join("")}</div>`:roster(d)}</div>
   <p class="note">${{family:"Full deck, including After Dark",mixed:"Full deck, including After Dark",dark:"After Dark only"}[d.heat]} · ${d.ti?"Unlimited rounds":(d.t||"")+" rounds"} · Selecta moves round the table</p>${host?`<div class="row" style="margin-top:10px"><span style="font-weight:700;min-width:6.5em">Rounds</span><div class="stepper${d.ti?" off":""}"><button class="chip" data-hround="-1" aria-label="Fewer rounds"${d.ti?" disabled":""}>−</button><b id="hrcount" aria-live="polite">${d.ti?"∞":d.t}</b><button class="chip" data-hround="1" aria-label="More rounds"${d.ti?" disabled":""}>+</button></div></div><input type="range" id="hslider" min="1" max="${d.mx}" step="1" value="${d.t||1}" aria-label="Rounds"${d.ti?" disabled":""}><div class="chips" style="margin-top:8px"><button class="chip" data-hrinf aria-pressed="${!!d.ti}">Unlimited ${d.ti?"on":"off"}<small>Play until you end it</small></button></div><p class="note" style="margin:6px 0 0">${d.ti?"No round limit. Played cards shuffle back in as you go.":`Up to ${d.mx} rounds for ${Math.max(3,d.pl.length)} players before any card comes back.`}</p><div class="row" style="margin-top:10px"><span style="font-weight:700;min-width:6.5em">Clock</span><div class="stepper${d.tm===false?" off":""}"><button class="chip" data-hcstep="-5" aria-label="Shorter clock"${d.tm===false?" disabled":""}>−</button><b id="hccount" aria-live="polite">${d.tm===false?"off":Math.round((d.tn||60000)/1000)+"s"}</b><button class="chip" data-hcstep="5" aria-label="Longer clock"${d.tm===false?" disabled":""}>+</button></div></div><input type="range" id="hcslider" min="30" max="120" step="5" value="${Math.round((d.tn||60000)/1000)}" aria-label="Clock seconds"${d.tm===false?" disabled":""}><div class="chips" style="margin-top:8px"><button class="chip" data-htimer aria-pressed="${d.tm!==false}">Clock ${d.tm!==false?"on":"off"}<small>${d.tm!==false?(Math.round((d.tn||60000)/1000)+30)+" to write a card · from round 2":"No time limit"}</small></button></div>`:`<p class="note">${d.tm!==false?"Clock on: "+Math.round((d.tn||60000)/1000)+" seconds a turn from round 2, "+(Math.round((d.tn||60000)/1000)+30)+" to write a card.":"No clock this game."}</p>`}</div>
+  ${rvBringHTML("mrvbring")}
   <div class="panel invite"><button class="btn" id="minvite" style="width:100%">Invite</button><p class="note" style="margin:8px 0 0">Playing apart? Start a video call in your group chat.</p><p class="note" id="minvnote" role="status" style="margin:6px 0 0"></p></div>
   <div class="bar"><button class="btn ghost small" id="mleave">Leave</button>${host?`<button class="btn" id="hstart" ${d.pl.length<3?"disabled":""}>${d.pl.length<3?`Need ${3-d.pl.length} more`:"Deal"}</button>`:""}</div>`;
 }
@@ -3154,6 +3184,7 @@ function vMEnd(d){
 function bindM(){
   const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onclick=f};
   on("mleave",leaveGame);
+  on("mrvbring",()=>{rvBring();buzz(8);render()});
     on("minvite",()=>{const code=(M.code||"").toUpperCase(),url=location.origin+location.pathname+(code?"?room="+code.toLowerCase():"");
       const text=`Come play Weh Yuh Seh? with us. Open the link and you land straight in our room.`;
       const note=t=>{const n=document.getElementById("minvnote");if(n)n.textContent=t};
