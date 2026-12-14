@@ -913,7 +913,7 @@ html.sliding,html.sliding body{overflow-x:hidden}
    bringing edits into a room). The live build sets it to false: no review
    UI, no review store read or written, no edits merged from a room. */
 const REVIEW_TOOLS=true;
-const BUILD="fixed56-duo";
+const BUILD="fixed57-autosave";
 const DUO_PREVIEW=REVIEW_TOOLS&&/(^|\/)test(\/|$)/.test(String(location.pathname||""));
 const MIN_PLAYERS=DUO_PREVIEW?2:3;
 const isDuo=n=>DUO_PREVIEW&&n===2;
@@ -1167,7 +1167,15 @@ function rvText(id){const r=rvLoad().cards[id];return r&&r.v.length?r.v[r.v.leng
    saved text. Saving, Cancel and Back drop the stash for that card; a
    full review Reset drops them all. Memory only: a draft is never
    persisted. */
-const rvLive={},rvDraft={};
+const rvLive={};
+const rvDraftStorage="cg-review-drafts-v1";
+function rvDraftKey(){return "reviewer:"+String(rvLoad().by||"")}
+function rvDraftAll(){const bag=REVIEW_TOOLS?store.get(rvDraftStorage,{}):{};return bag&&typeof bag==="object"&&!Array.isArray(bag)?bag:{}}
+function rvDraftFor(){const bag=rvDraftAll(),d=bag[rvDraftKey()];return d&&typeof d==="object"&&!Array.isArray(d)?d:{}}
+function rvDraftWrite(id,v){if(!REVIEW_TOOLS||!rvLoad().by||!id)return false;try{const bag=rvDraftAll(),key=rvDraftKey(),d=bag[key]||{};if(v)d[id]=v;else delete d[id];if(Object.keys(d).length)bag[key]=d;else delete bag[key];localStorage.setItem(SEAT+rvDraftStorage,JSON.stringify(bag));return true}catch(e){return false}}
+function rvDraftResume(){const draft=rvDraftFor();return Object.keys(draft).filter(id=>rvCard(id)).sort((a,b)=>(draft[b].at||0)-(draft[a].at||0))[0]||null}
+function rvDraftClear(){if(REVIEW_TOOLS)try{localStorage.removeItem(SEAT+rvDraftStorage)}catch(e){}}
+function rvOpenReviewCard(){const draft=rvDraftResume();if(draft){rvCur=draft;rvEdit=true;rvSaved="Draft restored on this device."}else rvShow(rvCur||rvNext())}
 function rvDisp(text,type){if(typeof text!=="string")return text;const id=rvIdOf(text,type);if(!id)return text;const o=rvLive[id];return o==null?text:o}
 /* fixed36: edits stick, and they travel (Nick's rulings, Dec 8).
    rvLiveSync recomputes one card's display override from the store:
@@ -1284,7 +1292,7 @@ function rvBring(room){if(room===undefined)room=rvRoomOf(M&&M.code);const vs=rvS
 function rvBringHTML(id){if(!REVIEW_TOOLS)return "";const n=rvSoloCount();if(!n)return "";
   return `<div class="panel rvbring"><p class="note" style="margin:0 0 8px">${n===1?"1 card edit you made":n+" card edits you made"} outside a game this session ${n===1?"stays":"stay"} on this phone unless you bring ${n===1?"it":"them"} in.</p><button class="btn ghost small" id="${id}">Bring my ${n===1?"solo edit":n+" solo edits"} into this room</button></div>`}
 function rvShareOut(){try{if(!M||!M.rm)return;if(M.role==="host"){if(H)send()}else M.rm.presence({rvs:rvSharePack()}).catch(()=>{})}catch(e){}}
-function rvApplyEdit(txt,note,k){const r=rvRec(rvCur),room=rvRoomOf(M&&M.code),nv={text:txt,by:rvLoad().by,at:Date.now(),note:note||"",k:k||"rewrite",s:rvSess()};if(room)nv.rm=[room];else nv.o=1;r.v.push(nv);rvSave();rvLive[rvCur]=txt;delete rvDraft[rvCur];rvShareOut();return r}
+function rvApplyEdit(txt,note,k){const r=rvRec(rvCur),room=rvRoomOf(M&&M.code),nv={text:txt,by:rvLoad().by,at:Date.now(),note:note||"",k:k||"rewrite",s:rvSess()};if(room)nv.rm=[room];else nv.o=1;r.v.push(nv);rvSave();rvLive[rvCur]=txt;rvDraftWrite(rvCur,null);rvShareOut();return r}
 /* fixed14: the star. A reviewer stars a standout card; the flag lives on the card
    record next to cut, toggles log a star/unstar event like Cut does, the CSV
    gains a starred column, and dealt cards carry the badge in hand and reveal. */
@@ -1354,8 +1362,8 @@ function rvAfter(prev){const ord=rvOrder(),L=rvList();if(!L.length)return null;c
   const pos={};ord.forEach((id,i)=>{pos[id]=i});return L.find(id=>pos[id]>p)||L.find(id=>id!==prev)||null}
 function rvNext(){return rvAfter(rvCur)}
 function rvGo(id){if(rvCur&&id!==rvCur){rvBack.push(rvCur);if(rvBack.length>300)rvBack.shift()}rvEdit=false;rvHist=false;rvArm=false;rvCur=null;if(id)rvShow(id)}
-function rvCommit(){if(!rvEdit||!rvCur)return false;const d=rvDraft[rvCur];if(!d)return false;const t=String(d.t||"").trim();
-  if(!t||t===rvText(rvCur)){delete rvDraft[rvCur];return false}const was=rvCur;rvApplyEdit(t,String(d.n||"").trim(),"rewrite");rvSaved="Saved "+was+".";return true}
+function rvCommit(){if(!rvEdit||!rvCur)return false;const d=rvDraftFor()[rvCur];if(!d)return false;const t=String(d.t||"").trim();
+  if(!t||t===rvText(rvCur))return false;const was=rvCur;rvApplyEdit(t,String(d.n||"").trim(),"rewrite");rvSaved="Saved "+was+".";return true}
 function rvKeep(){if(!rvCur)return;const saved=rvCommit();const r=rvRec(rvCur);if(!saved&&!r.keep){r.keep=true;r.ev.push({k:"keep",by:rvLoad().by,at:Date.now(),note:""})}rvSave();if(!saved)rvSaved="Kept "+rvCur+".";rvGo(rvAfter(rvCur))}
 function rvSkip(){if(!rvCur)return;if(!rvCommit())rvSaved="";rvGo(rvAfter(rvCur))}
 function rvPrev(){const sv=rvCommit();const id=rvBack.pop();if(!id)return false;rvEdit=false;rvHist=false;rvArm=false;if(!sv)rvSaved="";rvShow(id);return true}
@@ -1408,7 +1416,7 @@ function vReview(){const st=rvLoad(),cn=rvCounts();
   <div class="stage"><div class="panel rvempty"><h2 style="margin-top:0">Nothing left in ${esc((RV_FILTERS.find(x=>x[0]===rvFilt())||[0,"this list"])[1])}</h2><p class="note">Pick another list above. When you're done, tap Export changes and post the file in Slack.</p></div>
   <div class="bar">${rvBack.length?'<button class="btn ghost" data-rvprev>← Back</button>':""}<button class="btn ghost small" data-rvback>Back to the game</button><button class="btn" data-rvchanges>Export changes</button></div></div>`}
   if(!rvCur)rvShow(c0.id);
-  const c=c0,r=rvRec(c.id),cur=rvText(c.id),rvd=rvDraft[c.id];
+  const c=c0,r=rvRec(c.id),cur=rvText(c.id),rvd=rvDraftFor()[c.id];
   const sug=!rvEdit&&!rvFromGame?(RV_SUG[c.id]||[]).filter(x=>x.t!==cur):[];
   const sugHTML=sug.length?`<div class="panel rvsug"><div class="note">Suggested wording</div>${sug.map((x,i)=>`<p class="rvsugt">${esc(x.t)}</p><p class="note">${esc(x.why)}</p><button class="chip" data-rvsug="${i}">Use this</button>`).join("")}</div>`:"";
   const hist=rvHist?`<div class="panel"><h3 style="margin-top:0">History — ${c.id}</h3><div class="rvver"><b>v0 · original</b><p>${esc(c.text)}</p><button class="chip" data-rvuse="-1">Use this one</button></div>${r.v.map((v,i)=>`<div class="rvver"><b>v${i+1} · ${esc(v.by)} · ${new Date(v.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</b><p>${esc(v.text)}</p>${v.note?`<p class="note">${esc(v.note)}</p>`:""}<button class="chip" data-rvuse="${i}">Use this one</button></div>`).join("")}</div>`:"";
@@ -1417,37 +1425,45 @@ function vReview(){const st=rvLoad(),cn=rvCounts();
   ${filt}${rvFromGame?"":`<div class="rvfind"><input id="rvfind" type="search" enterkeyhint="search" autocomplete="off" placeholder="Find a card by its words" aria-label="Find a card by its words" value="${esc(rvQ)}"><div id="rvhits">${rvHitsHTML(rvQ)}</div></div>`}
   <div class="stage">${rvSaved?`<p class="note rvsaved" role="status">${esc(rvSaved)}</p>`:""}${c.type==="Chat"?`<div class="card chat${r.cut?" rvcardcut":""}"${rvEdit||rvFromGame?"":' data-rvedit role="button" tabindex="0" aria-label="Edit this card"'}>${esc(cur)}<span class="tag">Chat</span>${r.star?RVSTAR:""}</div>`:`<div class="card reply${r.cut?" rvcardcut":""}"${rvEdit||rvFromGame?"":' data-rvedit role="button" tabindex="0" aria-label="Edit this card"'}><span class="atext">${esc(cur)}</span><span class="tag">Reply</span>${r.star?RVSTAR:""}</div>`}
   <p class="note" style="text-align:center">${c.id}${r.keep&&!r.cut&&!r.v.length?' · <b>KEPT</b>':""}${r.cut?' · <b>CUT</b>':""}${r.star?' · <b class="rvstarb">★ STARRED</b>':""}${r.v.length?` · <button class="chip" data-rvhist style="min-height:32px;padding:2px 10px">edited ${r.v.length}x — history</button>`:""}</p>
-  ${rvEdit?`<textarea class="rvtext" id="rvtext" maxlength="300">${esc(rvd?rvd.t:cur)}</textarea><input class="rvnote" id="rvnote" maxlength="80" placeholder="Note (optional)" value="${esc(rvd?rvd.n:"")}"><div class="bar"><button class="btn ghost" data-rvcancel>Cancel</button><button class="btn" data-rvsave>${rvFromGame?"Save":"Save and next"}</button></div>${rvFromGame?"":`<div class="bar rvquick2"><button class="btn ghost small" data-rvprev ${rvBack.length?"":"disabled"}>← Back</button><button class="btn ghost small" data-rvnext>Skip →</button></div><p class="note rvkeys">Cmd or Ctrl+Enter saves · Esc cancels · moving to another card saves it too</p>`}${rvFromGame?`<div class="bar rvquick"><button class="chip" data-rvcut>${r.cut?"Undo cut":"\u2702 Cut"}</button><button class="chip${r.star?" rvon":""}" data-rvstar aria-pressed="${!!r.star}">${r.star?"★ Starred":"☆ Star"}</button></div>`:""}`:`${sugHTML}<div class="bar rvmain"><button class="btn ghost" data-rvprev ${rvBack.length?"":"disabled"}>← Back</button><button class="btn" data-rvkeep>✓ Keep</button></div><div class="bar rvquick2"><button class="btn ghost small" data-rvedit>\u270e Edit</button><button class="btn ghost small" data-rvcut>${r.cut?"Undo cut":"\u2702 Cut"}</button><button class="btn ghost small${r.star?" rvon":""}" data-rvstar aria-pressed="${!!r.star}">${r.star?"★ Starred":"☆ Star"}</button><button class="btn ghost small" data-rvnext>Skip →</button></div><p class="note rvkeys">Keys: K keep · E edit · C cut · S star · → skip · ← back</p>`}
+  ${rvEdit?`<textarea class="rvtext" id="rvtext" maxlength="300">${esc(rvd?rvd.t:cur)}</textarea><p class="note" id="rvdraftnotice" role="status">${rvd?"Draft saved on this device.":""}</p><input class="rvnote" id="rvnote" maxlength="80" placeholder="Note (optional)" value="${esc(rvd?rvd.n:"")}"><div class="bar"><button class="btn ghost" data-rvcancel>Cancel</button><button class="btn" data-rvsave>${rvFromGame?"Save":"Save and next"}</button></div>${rvFromGame?"":`<div class="bar rvquick2"><button class="btn ghost small" data-rvprev ${rvBack.length?"":"disabled"}>← Back</button><button class="btn ghost small" data-rvnext>Skip →</button></div><p class="note rvkeys">Cmd or Ctrl+Enter saves · Esc cancels · moving to another card saves it too</p>`}${rvFromGame?`<div class="bar rvquick"><button class="chip" data-rvcut>${r.cut?"Undo cut":"\u2702 Cut"}</button><button class="chip${r.star?" rvon":""}" data-rvstar aria-pressed="${!!r.star}">${r.star?"★ Starred":"☆ Star"}</button></div>`:""}`:`${sugHTML}<div class="bar rvmain"><button class="btn ghost" data-rvprev ${rvBack.length?"":"disabled"}>← Back</button><button class="btn" data-rvkeep>✓ Keep</button></div><div class="bar rvquick2"><button class="btn ghost small" data-rvedit>\u270e Edit</button><button class="btn ghost small" data-rvcut>${r.cut?"Undo cut":"\u2702 Cut"}</button><button class="btn ghost small${r.star?" rvon":""}" data-rvstar aria-pressed="${!!r.star}">${r.star?"★ Starred":"☆ Star"}</button><button class="btn ghost small" data-rvnext>Skip →</button></div><p class="note rvkeys">Keys: K keep · E edit · C cut · S star · → skip · ← back</p>`}
   ${hist}
   <div class="bar"><button class="btn ghost small" data-rvback>${rvFromGame?"Back to the game":"Back"}</button>${rvFromGame?"":`<button class="btn ghost small" data-rvchanges>Export changes</button><button class="btn ghost small" data-rvexport>Full history</button><button class="btn ghost small" data-rvreset>`}${rvFromGame?"":`${rvArm?"Tap again to wipe all review work":"Reset review"}</button>`}</div></div>`}
 function bindReview(){const on=(sel,f)=>{app.querySelectorAll(sel).forEach(b=>b.onclick=f)};
-  on("[data-rvby]",e=>{if(!rvSetBy(e.target.dataset.rvby)){render();return}rvShow(rvCur||rvNext());render();if(rvEdit)rvFocus()});
-  {const ni=document.getElementById("rvname");const go=()=>{const v=ni?ni.value:"";if(!rvSetBy(v)){render();const n2=document.getElementById("rvname");if(n2)try{n2.focus()}catch(e){}return}rvShow(rvCur||rvNext());render();if(rvEdit)rvFocus()};
+  on("[data-rvby]",e=>{if(!rvSetBy(e.target.dataset.rvby)){render();return}if(rvFromGame)rvShow(rvCur);else rvOpenReviewCard();render();if(rvEdit)rvFocus()});
+  {const ni=document.getElementById("rvname");const go=()=>{const v=ni?ni.value:"";if(!rvSetBy(v)){render();const n2=document.getElementById("rvname");if(n2)try{n2.focus()}catch(e){}return}if(rvFromGame)rvShow(rvCur);else rvOpenReviewCard();render();if(rvEdit)rvFocus()};
    on("[data-rvstart]",go);if(ni){ni.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};ni.oninput=()=>{if(rvNameMsg){rvNameMsg=""}}}}
   on("[data-rvswap]",()=>{const st=rvLoad();if(st.by)st.lastBy=st.by;st.by="";rvNameMsg="";rvSave();render();const ni=document.getElementById("rvname");if(ni)try{ni.focus()}catch(e){}});
-  on("[data-rvback]",()=>{delete rvDraft[rvCur];rvSaved="";rvToGame()});
+  on("[data-rvback]",()=>{rvCommit();rvSaved="";rvToGame()});
   on("[data-rvnext]",()=>{rvSkip();render()});
   on("[data-rvkeep]",()=>{rvKeep();buzz(8);render()});
   on("[data-rvprev]",()=>{rvPrev();render()});
   on("[data-rvf]",e=>{const b=e.target.closest?e.target.closest("[data-rvf]"):e.target;const sv=rvCommit();const st=rvLoad();st.f=b.dataset.rvf;rvSave();rvGo(rvList()[0]||null);if(!sv)rvSaved="";render()});
   on("[data-rvsug]",e=>{const i=+e.target.dataset.rvsug,x=(RV_SUG[rvCur]||[])[i];if(!x)return;rvApplyEdit(x.t,"style check suggestion","suggestion");rvSaved="Saved "+rvCur+".";buzz(8);render()});
   on("[data-rvedit]",()=>{rvEdit=true;rvSaved="";render();rvFocus()});
-  on("[data-rvcancel]",()=>{delete rvDraft[rvCur];if(rvFromGame){rvToGame();return}rvEdit=false;render()});
+  on("[data-rvcancel]",()=>{rvDraftWrite(rvCur,null);if(rvFromGame){rvToGame();return}rvEdit=false;render()});
   on("[data-rvsave]",()=>{const t=document.getElementById("rvtext"),n=document.getElementById("rvnote"),txt=t?t.value.trim():"";if(!txt)return;const was=rvCur;rvApplyEdit(txt,n?n.value.trim():"","rewrite");buzz(8);if(rvFromGame){rvToGame();return}rvSaved="Saved "+was+".";rvGo(rvAfter(was));render()});
-  on("[data-rvcut]",()=>{const r=rvRec(rvCur);r.cut=!r.cut;r.ev.push({k:r.cut?"cut":"uncut",by:rvLoad().by,at:Date.now(),note:""});rvSave();rvLiveSync(rvCur);buzz(8);if(rvFromGame){delete rvDraft[rvCur];rvToGame();return}if(r.cut){rvSaved="Cut "+rvCur+".";rvGo(rvAfter(rvCur))}render()});
-  on("[data-rvstar]",()=>{const r=rvRec(rvCur);r.star=!r.star;r.ev.push({k:r.star?"star":"unstar",by:rvLoad().by,at:Date.now(),note:""});rvSave();buzz(8);if(rvFromGame){delete rvDraft[rvCur];rvToGame();return}render()});
+  on("[data-rvcut]",()=>{const r=rvRec(rvCur);r.cut=!r.cut;r.ev.push({k:r.cut?"cut":"uncut",by:rvLoad().by,at:Date.now(),note:""});rvSave();rvLiveSync(rvCur);buzz(8);if(rvFromGame){rvToGame();return}if(r.cut){rvSaved="Cut "+rvCur+".";rvGo(rvAfter(rvCur))}render()});
+  on("[data-rvstar]",()=>{const r=rvRec(rvCur);r.star=!r.star;r.ev.push({k:r.star?"star":"unstar",by:rvLoad().by,at:Date.now(),note:""});rvSave();buzz(8);if(rvFromGame){rvToGame();return}render()});
   on("[data-rvhist]",()=>{rvHist=!rvHist;render()});
   {const bb=document.getElementById("rvbring");if(bb)bb.onclick=()=>{rvBring();buzz(8);render()}}
   on("[data-rvuse]",e=>{const i=+e.target.dataset.rvuse,r=rvRec(rvCur);const txt=i<0?rvCard(rvCur).text:r.v[i].text;rvApplyEdit(txt,"restored v"+(i+1),"restore");buzz(8);render()});
-  on("[data-rvexport]",()=>{rvExport()});
-  on("[data-rvchanges]",()=>{rvSaveCSV(rvChangesCSV(),"weh-yuh-seh-deck-changes.csv")});
+  on("[data-rvexport]",()=>{rvCommit();rvExport()});
+  on("[data-rvchanges]",()=>{rvCommit();rvSaveCSV(rvChangesCSV(),"weh-yuh-seh-deck-changes.csv")});
   const bindHits=()=>app.querySelectorAll("[data-rvgo]").forEach(b=>b.onclick=()=>{rvQ="";if(!rvCommit())rvSaved="";rvGo(b.dataset.rvgo);render()});
   {const fi=document.getElementById("rvfind"),hi=document.getElementById("rvhits");if(fi&&hi){fi.oninput=()=>{rvQ=fi.value;hi.innerHTML=rvHitsHTML(rvQ);bindHits()};fi.onkeydown=e=>{if(e.key==="Enter"){const h=app.querySelector("[data-rvgo]");if(h)h.click()}}}bindHits()}
-  on("[data-rvreset]",()=>{if(!rvArm){rvArm=true;render();return}rvState={by:rvLoad().by,seen:{},cards:{},order:null};rvSave();for(const k in rvDraft)delete rvDraft[k];for(const k in rvLive)delete rvLive[k];rvArm=false;rvEdit=false;rvHist=false;rvBack=[];rvCur=null;rvShow(rvNext());render()});
+  on("[data-rvreset]",()=>{if(!rvArm){rvArm=true;render();return}rvState={by:rvLoad().by,seen:{},cards:{},order:null};rvSave();rvDraftClear();for(const k in rvLive)delete rvLive[k];rvArm=false;rvEdit=false;rvHist=false;rvBack=[];rvCur=null;rvShow(rvNext());render()});
   const rt=document.getElementById("rvtext"),rn=document.getElementById("rvnote");
-  if(rt&&rvCur){const stash=()=>{rvDraft[rvCur]={t:rt.value,n:rn?rn.value:""}};rt.oninput=stash;if(rn)rn.oninput=stash}}
+  if(rt&&rvCur){const id=rvCur,by=rvLoad().by,notice=document.getElementById("rvdraftnotice");const stash=()=>{
+    if(rvCur!==id||rvLoad().by!==by)return;
+    const n=rn?rn.value:"",empty=rt.value===rvText(id)&&!n;
+    const ok=rvDraftWrite(id,empty?null:{t:rt.value,n,at:Date.now()});
+    if(notice)notice.textContent=ok?(empty?"":"Draft saved on this device."):"Draft could not be saved. Copy your text before leaving.";
+  };rt.oninput=stash;if(rn)rn.oninput=stash}}
 function render(){
   if(showReview&&!REVIEW_TOOLS)showReview=false;
+  if(showReview&&rvFromGame&&((M&&M.st&&M.st.ph==="end")||(!M&&S&&S.screen==="end"))){
+    showReview=false;rvFromGame=false;rvCommit();rvEdit=false;rvHist=false;rvArm=false;
+  }
   if(showReview){let fid=null,ss=0,se=0;try{const ae=document.activeElement;if(ae&&["rvtext","rvnote","rvfind","rvname"].includes(ae.id)){fid=ae.id;ss=ae.selectionStart;se=ae.selectionEnd}}catch(e){}
     app.innerHTML=vReview();bindReview();
     if(fid)try{const el=document.getElementById(fid);if(el){el.focus();el.setSelectionRange(ss,se)}}catch(e){}
@@ -1836,7 +1852,7 @@ function bind(){
     if(ROOM&&jc&&!roomUsed){roomUsed=true;jc.value=ROOM.toUpperCase();try{history.replaceState(null,"",location.pathname)}catch(e){}if(clean(setup.me,16)){const jb=document.getElementById("join");if(jb)jb.click()}else{const mi=document.getElementById("me");if(mi)mi.focus()}}
     on("host",hostGame);on("resume",resumeHost);
     on("rules",()=>{S={screen:"rules"};render()});
-    on("review",()=>{if(!REVIEW_TOOLS)return;showReview=true;rvLoad();rvEdit=false;rvHist=false;rvFromGame=false;rvSaved="";rvShow(rvNext());render()});
+    on("review",()=>{if(!REVIEW_TOOLS)return;showReview=true;rvLoad();rvEdit=false;rvHist=false;rvFromGame=false;rvSaved="";rvCur=null;rvOpenReviewCard();render();if(rvEdit)rvFocus()});
     on("go",()=>{nkOpen=-1;const n=setup.names.length;if(n<MIN_PLAYERS){alertNote(DUO_PREVIEW?"Add at least two players.":"Add at least three players.");return}if(setup.mode==="clash"&&n<2)return;newGame()});
     return;
   }
